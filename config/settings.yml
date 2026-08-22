@@ -2,6 +2,8 @@ plugins:
   discourse_directory_enabled:
     default: false
     client: true
+  discourse_directory_instagram_sync_enabled:
+    default: true
   discourse_directory_title:
     default: "Local directory"
   discourse_directory_description:

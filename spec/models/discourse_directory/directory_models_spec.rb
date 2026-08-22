@@ -38,6 +38,7 @@ RSpec.describe DiscourseDirectory::Entry do
     shop =
       DiscourseDirectory::Shop.new(
         name: "Rose City Tattoo",
+        instagram_handle: " @rose.city ",
         website_url: "javascript:alert(1)"
       )
 
@@ -45,6 +46,7 @@ RSpec.describe DiscourseDirectory::Entry do
     expect(entry.instagram_handle).to eq("river.stone")
     expect(entry.errors[:booking_url]).to be_present
     expect(shop).not_to be_valid
+    expect(shop.instagram_handle).to eq("rose.city")
     expect(shop.errors[:website_url]).to be_present
   end
 

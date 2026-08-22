@@ -1,6 +1,7 @@
 en:
   site_settings:
     discourse_directory_enabled: "Enable the public trade directory."
+    discourse_directory_instagram_sync_enabled: "Refresh directory Instagram profile data and images once per day."
     discourse_directory_title: "The name shown at the top of the directory."
     discourse_directory_description: "A short introduction shown on the directory home page."
     discourse_directory_entry_singular: "The singular name for a listed person, such as tattooer or plumber."

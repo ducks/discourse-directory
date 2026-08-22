@@ -37,9 +37,10 @@ module DiscourseDirectory
     end
 
     def directory_image_url(record)
-      return if !record.respond_to?(:image_upload) || record.image_upload.blank?
+      upload = record.display_image_upload
+      return if upload.blank?
 
-      GlobalPath.full_cdn_url(record.image_upload.url)
+      GlobalPath.full_cdn_url(upload.url)
     end
 
     def directory_json_ld(record, kind)
@@ -96,7 +97,11 @@ module DiscourseDirectory
     end
 
     def add_shop_json_ld(data, record)
-      data["sameAs"] = [record.website_url] if record.website_url.present?
+      same_as = [record.website_url.presence]
+      if record.instagram_handle.present?
+        same_as << "https://instagram.com/#{record.instagram_handle}"
+      end
+      data["sameAs"] = same_as.compact.uniq if same_as.compact.present?
 
       if record.address.present? || record.neighborhood.present?
         data["address"] = {

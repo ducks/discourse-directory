@@ -1,6 +1,6 @@
 <article class="directory-card">
   <a class="directory-card__link" href="<%= directory_record_path(record, kind) %>">
-    <% if kind == "people" && directory_image_url(record).present? %>
+    <% if directory_image_url(record).present? %>
       <img class="directory-card__image" src="<%= directory_image_url(record) %>" alt="<%= record.name %>" loading="lazy">
     <% else %>
       <div class="directory-card__placeholder" aria-hidden="true">

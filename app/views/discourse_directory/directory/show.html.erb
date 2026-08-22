@@ -38,6 +38,9 @@
       <% if @kind == "people" && @record.instagram_handle.present? %>
         <a class="btn" href="https://instagram.com/<%= @record.instagram_handle %>" rel="noopener"><%= t("discourse_directory.instagram") %></a>
       <% end %>
+      <% if @kind == "shops" && @record.instagram_handle.present? %>
+        <a class="btn" href="https://instagram.com/<%= @record.instagram_handle %>" rel="noopener"><%= t("discourse_directory.instagram") %></a>
+      <% end %>
       <% if @kind == "people" && @record.booking_url.present? %>
         <a class="btn btn-primary" href="<%= @record.booking_url %>" rel="noopener"><%= t("discourse_directory.book") %></a>
       <% end %>
