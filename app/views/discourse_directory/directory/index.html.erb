@@ -25,45 +25,53 @@
     </a>
   </nav>
 
-  <form class="directory-filters" method="get" action="<%= directory_root_path %>">
+  <form class="directory-filters form-vertical" method="get" action="<%= directory_root_path %>">
     <input type="hidden" name="kind" value="<%= @kind %>">
-    <label class="directory-filters__field">
-      <span class="directory-filters__label"><%= t("discourse_directory.search") %></span>
-      <input class="directory-filters__select" type="search" name="q" value="<%= params[:q] %>">
-    </label>
+    <div class="control-group directory-filters__field">
+      <label class="control-label" for="directory-search"><%= t("discourse_directory.search") %></label>
+      <div class="controls">
+        <input id="directory-search" type="search" name="q" value="<%= params[:q] %>">
+      </div>
+    </div>
 
     <% if @kind == "people" && @specializations.present? %>
-      <label class="directory-filters__field">
-        <span class="directory-filters__label"><%= t("discourse_directory.specialization") %></span>
-        <select class="directory-filters__select" name="specialization">
+      <div class="control-group directory-filters__field">
+        <label class="control-label" for="directory-specialization"><%= t("discourse_directory.specialization") %></label>
+        <div class="controls">
+          <select id="directory-specialization" class="d-select" name="specialization">
           <option value=""><%= t("discourse_directory.all_specializations") %></option>
           <% @specializations.each do |specialization| %>
             <option value="<%= specialization.slug %>" <%= "selected" if params[:specialization] == specialization.slug %>>
               <%= specialization.name %>
             </option>
           <% end %>
-        </select>
-      </label>
+          </select>
+        </div>
+      </div>
     <% end %>
 
     <% if @neighborhoods.present? %>
-      <label class="directory-filters__field">
-        <span class="directory-filters__label"><%= t("discourse_directory.neighborhood") %></span>
-        <select class="directory-filters__select" name="neighborhood">
+      <div class="control-group directory-filters__field">
+        <label class="control-label" for="directory-neighborhood"><%= t("discourse_directory.neighborhood") %></label>
+        <div class="controls">
+          <select id="directory-neighborhood" class="d-select" name="neighborhood">
           <option value=""><%= t("discourse_directory.all_neighborhoods") %></option>
           <% @neighborhoods.each do |neighborhood| %>
             <option value="<%= neighborhood.slug %>" <%= "selected" if params[:neighborhood] == neighborhood.slug %>>
               <%= neighborhood.name %>
             </option>
           <% end %>
-        </select>
-      </label>
+          </select>
+        </div>
+      </div>
     <% end %>
 
-    <button class="btn btn-primary directory-filters__submit" type="submit"><%= t("discourse_directory.filter") %></button>
-    <% if params[:q].present? || params[:specialization].present? || params[:neighborhood].present? %>
-      <a class="directory-filters__clear" href="<%= directory_root_path(kind: @kind) %>"><%= t("discourse_directory.clear_filters") %></a>
-    <% end %>
+    <div class="controls directory-filters__actions">
+      <button class="btn btn-primary" type="submit"><%= t("discourse_directory.filter") %></button>
+      <% if params[:q].present? || params[:specialization].present? || params[:neighborhood].present? %>
+        <a class="btn btn-flat" href="<%= directory_root_path(kind: @kind) %>"><%= t("discourse_directory.clear_filters") %></a>
+      <% end %>
+    </div>
   </form>
 
   <section class="directory-results">
