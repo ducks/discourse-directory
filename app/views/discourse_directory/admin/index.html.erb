@@ -17,12 +17,13 @@
     <h2><%= directory_entries_label.titleize %></h2>
     <% if @entries.present? %>
       <table class="directory-manage__table">
-        <thead><tr><th><%= t("discourse_directory.name") %></th><th><%= t("discourse_directory.shops") %></th><th><%= t("discourse_directory.status") %></th><th></th></tr></thead>
+        <thead><tr><th><%= t("discourse_directory.name") %></th><th><%= t("discourse_directory.shops") %></th><th><%= t("discourse_directory.instagram_sync") %></th><th><%= t("discourse_directory.status") %></th><th></th></tr></thead>
         <tbody>
           <% @entries.each do |entry| %>
             <tr>
               <td><%= entry.name %></td>
               <td><%= entry.shops.map(&:name).join(", ") %></td>
+              <td><%= render partial: "instagram_sync", locals: { record: entry, kind: "people" } %></td>
               <td><%= entry.active? ? t("discourse_directory.active") : t("discourse_directory.inactive") %></td>
               <td><a href="<%= directory_manage_path %>/people/<%= entry.id %>/edit"><%= t("discourse_directory.edit") %></a></td>
             </tr>
@@ -38,12 +39,13 @@
     <h2><%= t("discourse_directory.shops") %></h2>
     <% if @shops.present? %>
       <table class="directory-manage__table">
-        <thead><tr><th><%= t("discourse_directory.name") %></th><th><%= t("discourse_directory.neighborhood") %></th><th><%= t("discourse_directory.status") %></th><th></th></tr></thead>
+        <thead><tr><th><%= t("discourse_directory.name") %></th><th><%= t("discourse_directory.neighborhood") %></th><th><%= t("discourse_directory.instagram_sync") %></th><th><%= t("discourse_directory.status") %></th><th></th></tr></thead>
         <tbody>
           <% @shops.each do |shop| %>
             <tr>
               <td><%= shop.name %></td>
               <td><%= shop.neighborhood&.name %></td>
+              <td><%= render partial: "instagram_sync", locals: { record: shop, kind: "shops" } %></td>
               <td><%= shop.active? ? t("discourse_directory.active") : t("discourse_directory.inactive") %></td>
               <td><a href="<%= directory_manage_path %>/shops/<%= shop.id %>/edit"><%= t("discourse_directory.edit") %></a></td>
             </tr>

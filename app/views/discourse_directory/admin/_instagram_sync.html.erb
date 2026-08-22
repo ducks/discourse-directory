@@ -1,0 +1,22 @@
+<div class="directory-instagram-sync">
+  <% if record.instagram_handle.present? %>
+    <a href="https://instagram.com/<%= record.instagram_handle %>" rel="noopener">@<%= record.instagram_handle %></a>
+    <% if record.instagram_sync_error.present? %>
+      <strong class="directory-instagram-sync__error"><%= t("discourse_directory.instagram_sync_failed") %></strong>
+      <small><%= record.instagram_sync_error %></small>
+    <% end %>
+    <% if record.instagram_synced_at.present? %>
+      <small><%= t("discourse_directory.instagram_synced", time: time_ago_in_words(record.instagram_synced_at)) %></small>
+    <% elsif record.instagram_sync_error.blank? %>
+      <small><%= t("discourse_directory.instagram_never_synced") %></small>
+    <% end %>
+    <% if record.instagram_profile_name.present? && record.instagram_profile_name != record.name %>
+      <small><%= record.instagram_profile_name %></small>
+    <% end %>
+    <%= form_with url: "#{directory_manage_path}/#{kind}/#{record.id}/sync-instagram", method: :post do %>
+      <button class="btn btn-small" type="submit"><%= t("discourse_directory.sync_now") %></button>
+    <% end %>
+  <% else %>
+    <span class="directory-instagram-sync__empty"><%= t("discourse_directory.instagram_not_configured") %></span>
+  <% end %>
+</div>

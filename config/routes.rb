@@ -11,12 +11,14 @@ DiscourseDirectory::Engine.routes.draw do
   post "manage/people" => "admin#create_entry"
   get "manage/people/:id/edit" => "admin#edit_entry"
   post "manage/people/:id" => "admin#update_entry"
+  post "manage/people/:id/sync-instagram" => "admin#sync_entry_instagram"
   delete "manage/people/:id" => "admin#destroy_entry"
 
   get "manage/shops/new" => "admin#new_shop"
   post "manage/shops" => "admin#create_shop"
   get "manage/shops/:id/edit" => "admin#edit_shop"
   post "manage/shops/:id" => "admin#update_shop"
+  post "manage/shops/:id/sync-instagram" => "admin#sync_shop_instagram"
   delete "manage/shops/:id" => "admin#destroy_shop"
 
   post "manage/neighborhoods" => "admin#create_neighborhood"

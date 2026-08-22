@@ -4,7 +4,10 @@ RSpec.describe DiscourseDirectory::AdminController do
   fab!(:admin)
   fab!(:user)
 
-  before { SiteSetting.discourse_directory_enabled = true }
+  before do
+    SiteSetting.discourse_directory_enabled = true
+    SiteSetting.discourse_directory_instagram_sync_enabled = true
+  end
 
   it "renders the staff management and record forms" do
     sign_in(admin)
@@ -111,6 +114,78 @@ RSpec.describe DiscourseDirectory::AdminController do
     )
   end
 
+  it "shows Instagram synchronization status on the dashboard" do
+    sign_in(admin)
+    DiscourseDirectory::Entry.create!(
+      name: "Damn Zippy",
+      instagram_handle: "damn_zippy",
+      instagram_profile_name: "Yam Yippy",
+      instagram_synced_at: 5.minutes.ago
+    )
+    DiscourseDirectory::Shop.create!(
+      name: "Heart Eyes Tattoo",
+      instagram_handle: "heart_eyes_tattoo",
+      instagram_sync_error: "Instagram throttled the request"
+    )
+    DiscourseDirectory::Entry.create!(name: "No Instagram")
+
+    get "/directory/manage"
+
+    expect(response.status).to eq(200)
+    expect(response.body).to include(
+      "@damn_zippy",
+      "Yam Yippy",
+      "Last synced",
+      "@heart_eyes_tattoo",
+      "Last sync failed",
+      "Instagram throttled the request",
+      "Instagram is not configured",
+      "Sync now"
+    )
+  end
+
+  it "lets staff enqueue an Instagram synchronization" do
+    sign_in(admin)
+    entry =
+      DiscourseDirectory::Entry.create!(
+        name: "Damn Zippy",
+        instagram_handle: "damn_zippy"
+      )
+
+    Sidekiq::Testing.fake! do
+      Jobs.run_later!
+      jobs = Jobs::DiscourseDirectory::SyncInstagramProfile.jobs
+      jobs.clear
+
+      post "/directory/manage/people/#{entry.id}/sync-instagram"
+
+      expect(response).to redirect_to("/directory/manage")
+      expect(response.status).to eq(303)
+      expect(jobs.length).to eq(1)
+      expect(jobs.first.dig("args", 0)).to include(
+        "record_type" => entry.class.name,
+        "record_id" => entry.id
+      )
+    end
+  end
+
+  it "does not enqueue a synchronization without an Instagram handle" do
+    sign_in(admin)
+    shop = DiscourseDirectory::Shop.create!(name: "No Instagram")
+
+    Sidekiq::Testing.fake! do
+      Jobs.run_later!
+      jobs = Jobs::DiscourseDirectory::SyncInstagramProfile.jobs
+      jobs.clear
+
+      post "/directory/manage/shops/#{shop.id}/sync-instagram"
+
+      expect(response).to redirect_to("/directory/manage")
+      expect(response.status).to eq(303)
+      expect(jobs).to be_empty
+    end
+  end
+
   it "rejects non-staff users" do
     sign_in(user)
 
@@ -118,5 +193,18 @@ RSpec.describe DiscourseDirectory::AdminController do
 
     expect(response.status).to eq(403)
     expect(DiscourseDirectory::Entry).not_to exist
+  end
+
+  it "rejects non-staff Instagram synchronization requests" do
+    sign_in(user)
+    entry =
+      DiscourseDirectory::Entry.create!(
+        name: "Damn Zippy",
+        instagram_handle: "damn_zippy"
+      )
+
+    post "/directory/manage/people/#{entry.id}/sync-instagram"
+
+    expect(response.status).to eq(403)
   end
 end

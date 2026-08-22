@@ -288,6 +288,23 @@
   border-collapse: collapse;
 }
 
+.directory-instagram-sync {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 10rem;
+}
+
+.directory-instagram-sync__error {
+  color: var(--danger);
+}
+
+.directory-instagram-sync__empty,
+.directory-instagram-sync small {
+  color: var(--primary-medium);
+}
+
 .directory-manage__table th,
 .directory-manage__table td {
   padding: 0.75rem;
