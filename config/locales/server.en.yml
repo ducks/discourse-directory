@@ -29,6 +29,8 @@ en:
     inactive: "Inactive"
     instagram: "Instagram"
     instagram_handle: "Instagram handle"
+    image: "Photo"
+    image_must_be_image: "must be an image"
     manage: "Manage directory"
     name: "Name"
     neighborhood: "Neighborhood"
@@ -41,6 +43,7 @@ en:
     pagination: "Directory pages"
     previous_page: "Previous"
     remove: "Remove"
+    remove_image: "Remove current photo"
     results:
       one: "%{count} result"
       other: "%{count} results"

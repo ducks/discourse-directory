@@ -2,6 +2,7 @@
 
 RSpec.describe DiscourseDirectory::DirectoryController do
   fab!(:admin)
+  fab!(:image_upload)
 
   let!(:mississippi) do
     DiscourseDirectory::Neighborhood.create!(name: "Mississippi")
@@ -28,6 +29,7 @@ RSpec.describe DiscourseDirectory::DirectoryController do
       bio_raw: "Fine-line and botanical tattooing.",
       instagram_handle: "river.stone",
       booking_url: "https://booking.example.com/river-stone",
+      image_upload:,
       shops: [shop],
       specializations: [fine_line]
     )
@@ -94,6 +96,8 @@ RSpec.describe DiscourseDirectory::DirectoryController do
     expect(response.status).to eq(200)
     expect(response.body).to include("Fine-line and botanical tattooing.")
     expect(response.body).to include(shop.name)
+    expect(response.body).to include(%(class="directory-record__image"))
+    expect(response.body).to include(image_upload.url)
     person_data = json_ld
     expect(person_data).to include(
       "@context" => "https://schema.org",
@@ -102,6 +106,7 @@ RSpec.describe DiscourseDirectory::DirectoryController do
       "name" => person.name,
       "knowsAbout" => [fine_line.name],
       "sameAs" => ["https://instagram.com/river.stone"],
+      "image" => GlobalPath.full_cdn_url(image_upload.url),
     )
     expect(person_data.fetch("areaServed")).to eq(
       [{ "@type" => "Place", "name" => mississippi.name }],

@@ -9,7 +9,10 @@
   <a class="directory-record__back" href="<%= directory_root_path(kind: @kind) %>"><%= t("discourse_directory.back_to_directory") %></a>
 
   <article class="directory-record__article">
-    <header class="directory-record__header directory-record__header--text-only">
+    <header class="directory-record__header <%= "directory-record__header--text-only" if directory_image_url(@record).blank? %>">
+      <% if directory_image_url(@record).present? %>
+        <img class="directory-record__image" src="<%= directory_image_url(@record) %>" alt="<%= @record.name %>">
+      <% end %>
       <div>
         <p class="directory-record__kind"><%= @kind == "people" ? directory_entry_label : t("discourse_directory.shop") %></p>
         <h1 class="directory-record__title"><%= @record.name %></h1>

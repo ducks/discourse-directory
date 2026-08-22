@@ -57,6 +57,36 @@ RSpec.describe DiscourseDirectory::AdminController do
     expect(entry.specializations).to contain_exactly(specialization)
   end
 
+  it "lets staff upload and remove a person's image" do
+    sign_in(admin)
+    image = Rack::Test::UploadedFile.new(file_from_fixtures("logo.png"))
+
+    post "/directory/manage/people",
+         params: {
+           entry: {
+             name: "River Stone",
+             image:,
+             active: "1",
+           },
+         }
+
+    entry = DiscourseDirectory::Entry.last
+    expect(response).to redirect_to("/directory/manage")
+    expect(entry.image_upload).to be_present
+    expect(UploadReference.exists?(upload: entry.image_upload, target: entry)).to eq(true)
+
+    post "/directory/manage/people/#{entry.id}",
+         params: {
+           entry: {
+             name: entry.name,
+             active: "1",
+           },
+           remove_image: "1",
+         }
+
+    expect(entry.reload.image_upload).to be_nil
+  end
+
   it "lets staff update a shop" do
     sign_in(admin)
     shop = DiscourseDirectory::Shop.create!(name: "Old Name")
