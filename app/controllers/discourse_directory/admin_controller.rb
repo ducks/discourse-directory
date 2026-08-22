@@ -149,6 +149,7 @@ module DiscourseDirectory
           :name,
           :bio_raw,
           :address,
+          :instagram_handle,
           :website_url,
           :neighborhood_id,
           :sort_order,

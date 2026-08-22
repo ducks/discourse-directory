@@ -4,6 +4,8 @@ module DiscourseDirectory
   class Shop < ActiveRecord::Base
     self.table_name = "discourse_directory_shops"
 
+    include InstagramSyncable
+
     belongs_to :neighborhood, optional: true
     has_many :entry_shops, dependent: :destroy
     has_many :entries, through: :entry_shops

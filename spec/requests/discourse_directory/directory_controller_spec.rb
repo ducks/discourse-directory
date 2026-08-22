@@ -19,7 +19,9 @@ RSpec.describe DiscourseDirectory::DirectoryController do
       name: "Rose City Tattoo",
       bio_raw: "A neighborhood tattoo shop.",
       address: "1234 N Example Avenue",
+      instagram_handle: "rose.city.tattoo",
       website_url: "https://rosecity.example.com",
+      instagram_image_upload: image_upload,
       neighborhood: mississippi
     )
   end
@@ -126,6 +128,8 @@ RSpec.describe DiscourseDirectory::DirectoryController do
 
     expect(response.status).to eq(200)
     expect(response.body).to include(person.name)
+    expect(response.body).to include(%(class="directory-record__image"))
+    expect(response.body).to include("instagram.com/rose.city.tattoo")
     shop_data = json_ld
     expect(shop_data).to include(
       "@context" => "https://schema.org",
@@ -133,7 +137,11 @@ RSpec.describe DiscourseDirectory::DirectoryController do
       "@id" =>
         "#{Discourse.base_url}/directory/shops/#{shop.id}/#{shop.slug}#business",
       "name" => shop.name,
-      "sameAs" => [shop.website_url],
+      "sameAs" => [
+        shop.website_url,
+        "https://instagram.com/#{shop.instagram_handle}"
+      ],
+      "image" => GlobalPath.full_cdn_url(image_upload.url),
       "knowsAbout" => [fine_line.name]
     )
     expect(shop_data.fetch("address")).to eq(

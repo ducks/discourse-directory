@@ -11,6 +11,7 @@
     <label><span><%= t("discourse_directory.name") %></span><%= form.text_field :name, required: true, maxlength: 200 %></label>
     <label><span><%= t("discourse_directory.bio") %></span><%= form.text_area :bio_raw, rows: 10 %></label>
     <label><span><%= t("discourse_directory.address") %></span><%= form.text_field :address, maxlength: 500 %></label>
+    <label><span><%= t("discourse_directory.instagram_handle") %></span><%= form.text_field :instagram_handle, maxlength: 100 %></label>
     <label><span><%= t("discourse_directory.website_url") %></span><%= form.url_field :website_url, maxlength: 2000 %></label>
     <label><span><%= t("discourse_directory.neighborhood") %></span><%= form.collection_select :neighborhood_id, @neighborhoods, :id, :name, include_blank: true %></label>
     <label><span><%= t("discourse_directory.sort_order") %></span><%= form.number_field :sort_order %></label>

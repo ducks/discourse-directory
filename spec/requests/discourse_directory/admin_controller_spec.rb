@@ -98,12 +98,17 @@ RSpec.describe DiscourseDirectory::AdminController do
            shop: {
              name: "New Name",
              active: "0",
+             instagram_handle: "@new.shop",
              website_url: "https://example.com"
            }
          }
 
     expect(response).to redirect_to("/directory/manage")
-    expect(shop.reload).to have_attributes(name: "New Name", active: false)
+    expect(shop.reload).to have_attributes(
+      name: "New Name",
+      active: false,
+      instagram_handle: "new.shop"
+    )
   end
 
   it "rejects non-staff users" do

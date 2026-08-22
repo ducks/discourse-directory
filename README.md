@@ -32,6 +32,20 @@ A person may belong to several shops and have several specialisations. Their
 neighborhoods are derived from those shops. A direct neighborhood can also be
 set for someone who works independently.
 
+## Instagram sync
+
+People and shops with an Instagram handle are refreshed once per day when
+`discourse_directory_instagram_sync_enabled` is enabled. Requests are staggered
+to avoid sending a burst to Instagram. The sync caches the public profile name
+and biography and downloads the current profile picture into Discourse's upload
+store. A staff-uploaded image remains preferred over the synchronized image.
+
+Instagram does not provide this data through a supported anonymous API. The
+sync is therefore best-effort: a missing field, throttled request, or changed
+response is recorded on the directory record without deleting its last
+successful metadata or image. Recent Instagram posts are not currently stored
+as directory portfolio items.
+
 The public directory deliberately remains available when Discourse's
 `login_required` setting is enabled. Member accounts, an invite-only forum, and
 self-service listing management are outside this plugin's scope.
