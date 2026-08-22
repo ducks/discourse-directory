@@ -17,7 +17,9 @@ RSpec.describe DiscourseDirectory::DirectoryController do
     DiscourseDirectory::Shop.create!(
       name: "Rose City Tattoo",
       bio_raw: "A neighborhood tattoo shop.",
-      neighborhood: mississippi
+      address: "1234 N Example Avenue",
+      website_url: "https://rosecity.example.com",
+      neighborhood: mississippi,
     )
   end
   let!(:person) do
@@ -25,6 +27,7 @@ RSpec.describe DiscourseDirectory::DirectoryController do
       name: "River Stone",
       bio_raw: "Fine-line and botanical tattooing.",
       instagram_handle: "river.stone",
+      booking_url: "https://booking.example.com/river-stone",
       shops: [shop],
       specializations: [fine_line]
     )
@@ -91,13 +94,48 @@ RSpec.describe DiscourseDirectory::DirectoryController do
     expect(response.status).to eq(200)
     expect(response.body).to include("Fine-line and botanical tattooing.")
     expect(response.body).to include(shop.name)
-    expect(response.body).to include(%("@type":"Person"))
+    person_data = json_ld
+    expect(person_data).to include(
+      "@context" => "https://schema.org",
+      "@type" => "Person",
+      "@id" => "#{Discourse.base_url}/directory/people/#{person.id}/#{person.slug}#person",
+      "name" => person.name,
+      "knowsAbout" => [fine_line.name],
+      "sameAs" => ["https://instagram.com/river.stone"],
+    )
+    expect(person_data.fetch("areaServed")).to eq(
+      [{ "@type" => "Place", "name" => mississippi.name }],
+    )
+    expect(person_data.fetch("worksFor").first).to include(
+      "@type" => "LocalBusiness",
+      "@id" => "#{Discourse.base_url}/directory/shops/#{shop.id}/#{shop.slug}#business",
+      "name" => shop.name,
+    )
+    expect(person_data.dig("potentialAction", "target")).to eq(person.booking_url)
 
     get "/directory/shops/#{shop.id}/#{shop.slug}"
 
     expect(response.status).to eq(200)
     expect(response.body).to include(person.name)
-    expect(response.body).to include(%("@type":"LocalBusiness"))
+    shop_data = json_ld
+    expect(shop_data).to include(
+      "@context" => "https://schema.org",
+      "@type" => "LocalBusiness",
+      "@id" => "#{Discourse.base_url}/directory/shops/#{shop.id}/#{shop.slug}#business",
+      "name" => shop.name,
+      "sameAs" => [shop.website_url],
+      "knowsAbout" => [fine_line.name],
+    )
+    expect(shop_data.fetch("address")).to eq(
+      "@type" => "PostalAddress",
+      "streetAddress" => shop.address,
+      "addressLocality" => mississippi.name,
+    )
+    expect(shop_data.fetch("employee").first).to include(
+      "@type" => "Person",
+      "@id" => "#{Discourse.base_url}/directory/people/#{person.id}/#{person.slug}#person",
+      "name" => person.name,
+    )
   end
 
   it "does not expose inactive records" do
@@ -109,5 +147,36 @@ RSpec.describe DiscourseDirectory::DirectoryController do
 
     get "/directory/people/#{person.id}/#{person.slug}"
     expect(response.status).to eq(404)
+  end
+
+  it "does not expose inactive relationships in structured data" do
+    inactive_shop =
+      DiscourseDirectory::Shop.create!(
+        name: "Closed Shop",
+        active: false,
+        entries: [person],
+      )
+    inactive_person =
+      DiscourseDirectory::Entry.create!(
+        name: "Former Artist",
+        active: false,
+        shops: [shop],
+      )
+
+    get "/directory/people/#{person.id}/#{person.slug}"
+    expect(json_ld.fetch("worksFor").map { |business| business["name"] }).not_to include(
+      inactive_shop.name,
+    )
+
+    get "/directory/shops/#{shop.id}/#{shop.slug}"
+    expect(json_ld.fetch("employee").map { |employee| employee["name"] }).not_to include(
+      inactive_person.name,
+    )
+  end
+
+  def json_ld
+    JSON.parse(
+      Nokogiri::HTML5(response.body).at_css('script[type="application/ld+json"]').text,
+    )
   end
 end
