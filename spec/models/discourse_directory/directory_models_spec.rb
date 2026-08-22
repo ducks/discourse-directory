@@ -58,15 +58,18 @@ RSpec.describe DiscourseDirectory::Entry do
   end
 
   it "keeps its image alive through a Discourse upload reference" do
-    entry = DiscourseDirectory::Entry.create!(name: "River Stone", image_upload:)
+    entry =
+      DiscourseDirectory::Entry.create!(name: "River Stone", image_upload:)
 
     expect(entry.image_upload).to eq(image_upload)
-    expect(
-      UploadReference.exists?(upload: image_upload, target: entry),
-    ).to eq(true)
+    expect(UploadReference.exists?(upload: image_upload, target: entry)).to eq(
+      true
+    )
 
     entry.update!(image_upload: nil)
-    expect(UploadReference.exists?(upload: image_upload, target: entry)).to eq(false)
+    expect(UploadReference.exists?(upload: image_upload, target: entry)).to eq(
+      false
+    )
   end
 
   it "registers directory images as public on a login-required site" do
@@ -78,7 +81,7 @@ RSpec.describe DiscourseDirectory::Entry do
       UploadSecurity.new(
         Upload.new,
         type: "discourse_directory",
-        creating: true,
+        creating: true
       )
 
     expect(security.should_be_secure?).to eq(false)

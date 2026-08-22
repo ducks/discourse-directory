@@ -20,7 +20,7 @@ RSpec.describe DiscourseDirectory::DirectoryController do
       bio_raw: "A neighborhood tattoo shop.",
       address: "1234 N Example Avenue",
       website_url: "https://rosecity.example.com",
-      neighborhood: mississippi,
+      neighborhood: mississippi
     )
   end
   let!(:person) do
@@ -102,21 +102,25 @@ RSpec.describe DiscourseDirectory::DirectoryController do
     expect(person_data).to include(
       "@context" => "https://schema.org",
       "@type" => "Person",
-      "@id" => "#{Discourse.base_url}/directory/people/#{person.id}/#{person.slug}#person",
+      "@id" =>
+        "#{Discourse.base_url}/directory/people/#{person.id}/#{person.slug}#person",
       "name" => person.name,
       "knowsAbout" => [fine_line.name],
       "sameAs" => ["https://instagram.com/river.stone"],
-      "image" => GlobalPath.full_cdn_url(image_upload.url),
+      "image" => GlobalPath.full_cdn_url(image_upload.url)
     )
     expect(person_data.fetch("areaServed")).to eq(
-      [{ "@type" => "Place", "name" => mississippi.name }],
+      [{ "@type" => "Place", "name" => mississippi.name }]
     )
     expect(person_data.fetch("worksFor").first).to include(
       "@type" => "LocalBusiness",
-      "@id" => "#{Discourse.base_url}/directory/shops/#{shop.id}/#{shop.slug}#business",
-      "name" => shop.name,
+      "@id" =>
+        "#{Discourse.base_url}/directory/shops/#{shop.id}/#{shop.slug}#business",
+      "name" => shop.name
     )
-    expect(person_data.dig("potentialAction", "target")).to eq(person.booking_url)
+    expect(person_data.dig("potentialAction", "target")).to eq(
+      person.booking_url
+    )
 
     get "/directory/shops/#{shop.id}/#{shop.slug}"
 
@@ -126,20 +130,22 @@ RSpec.describe DiscourseDirectory::DirectoryController do
     expect(shop_data).to include(
       "@context" => "https://schema.org",
       "@type" => "LocalBusiness",
-      "@id" => "#{Discourse.base_url}/directory/shops/#{shop.id}/#{shop.slug}#business",
+      "@id" =>
+        "#{Discourse.base_url}/directory/shops/#{shop.id}/#{shop.slug}#business",
       "name" => shop.name,
       "sameAs" => [shop.website_url],
-      "knowsAbout" => [fine_line.name],
+      "knowsAbout" => [fine_line.name]
     )
     expect(shop_data.fetch("address")).to eq(
       "@type" => "PostalAddress",
       "streetAddress" => shop.address,
-      "addressLocality" => mississippi.name,
+      "addressLocality" => mississippi.name
     )
     expect(shop_data.fetch("employee").first).to include(
       "@type" => "Person",
-      "@id" => "#{Discourse.base_url}/directory/people/#{person.id}/#{person.slug}#person",
-      "name" => person.name,
+      "@id" =>
+        "#{Discourse.base_url}/directory/people/#{person.id}/#{person.slug}#person",
+      "name" => person.name
     )
   end
 
@@ -159,29 +165,72 @@ RSpec.describe DiscourseDirectory::DirectoryController do
       DiscourseDirectory::Shop.create!(
         name: "Closed Shop",
         active: false,
-        entries: [person],
+        entries: [person]
       )
     inactive_person =
       DiscourseDirectory::Entry.create!(
         name: "Former Artist",
         active: false,
-        shops: [shop],
+        shops: [shop]
       )
 
     get "/directory/people/#{person.id}/#{person.slug}"
-    expect(json_ld.fetch("worksFor").map { |business| business["name"] }).not_to include(
-      inactive_shop.name,
-    )
+    expect(
+      json_ld.fetch("worksFor").map { |business| business["name"] }
+    ).not_to include(inactive_shop.name)
 
     get "/directory/shops/#{shop.id}/#{shop.slug}"
-    expect(json_ld.fetch("employee").map { |employee| employee["name"] }).not_to include(
-      inactive_person.name,
+    expect(
+      json_ld.fetch("employee").map { |employee| employee["name"] }
+    ).not_to include(inactive_person.name)
+  end
+
+  it "publishes active directory records in its sitemap" do
+    SiteSetting.enable_sitemap = true
+    inactive_person =
+      DiscourseDirectory::Entry.create!(name: "Hidden Person", active: false)
+
+    get "/directory/sitemap.xml"
+
+    expect(response.status).to eq(200)
+    expect(response.media_type).to eq("text/xml")
+    document = Nokogiri.XML(response.body)
+    locations = document.xpath("//*[local-name()='loc']").map(&:text)
+    expect(locations).to include(
+      "#{Discourse.base_url}/directory",
+      "#{Discourse.base_url}/directory/people/#{person.id}/#{person.slug}",
+      "#{Discourse.base_url}/directory/shops/#{shop.id}/#{shop.slug}",
+      GlobalPath.full_cdn_url(image_upload.url)
     )
+    expect(response.body).not_to include(inactive_person.slug)
+  end
+
+  it "advertises the directory sitemap when the forum requires login" do
+    SiteSetting.enable_sitemap = true
+    SiteSetting.login_required = true
+    SiteSetting.allow_index_in_robots_txt = true
+
+    get "/robots.txt"
+
+    expect(response.body).to include(
+      "Sitemap: #{Discourse.base_url}/directory/sitemap.xml"
+    )
+  end
+
+  it "can redirect the site homepage to the directory" do
+    SiteSetting.discourse_directory_as_homepage = true
+
+    get "/"
+
+    expect(response).to redirect_to("/directory")
   end
 
   def json_ld
     JSON.parse(
-      Nokogiri::HTML5(response.body).at_css('script[type="application/ld+json"]').text,
+      Nokogiri
+        .HTML5(response.body)
+        .at_css('script[type="application/ld+json"]')
+        .text
     )
   end
 end

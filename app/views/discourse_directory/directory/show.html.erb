@@ -1,7 +1,7 @@
 <% content_for :title do %><%= @record.name %> - <%= SiteSetting.discourse_directory_title %><% end %>
 <% content_for :no_ember_head do %>
   <meta name="description" content="<%= directory_excerpt(@record) %>">
-  <link rel="canonical" href="<%= Discourse.base_url + directory_record_path(@record, @kind) %>">
+  <link rel="canonical" href="<%= Discourse.base_url_no_prefix + directory_record_path(@record, @kind) %>">
   <script type="application/ld+json"><%= json_escape(directory_json_ld(@record, @kind).to_json).html_safe %></script>
 <% end %>
 

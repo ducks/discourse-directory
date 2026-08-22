@@ -66,22 +66,24 @@ RSpec.describe DiscourseDirectory::AdminController do
            entry: {
              name: "River Stone",
              image:,
-             active: "1",
-           },
+             active: "1"
+           }
          }
 
     entry = DiscourseDirectory::Entry.last
     expect(response).to redirect_to("/directory/manage")
     expect(entry.image_upload).to be_present
-    expect(UploadReference.exists?(upload: entry.image_upload, target: entry)).to eq(true)
+    expect(
+      UploadReference.exists?(upload: entry.image_upload, target: entry)
+    ).to eq(true)
 
     post "/directory/manage/people/#{entry.id}",
          params: {
            entry: {
              name: entry.name,
-             active: "1",
+             active: "1"
            },
-           remove_image: "1",
+           remove_image: "1"
          }
 
     expect(entry.reload.image_upload).to be_nil

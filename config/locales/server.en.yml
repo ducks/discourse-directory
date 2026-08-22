@@ -5,6 +5,8 @@ en:
     discourse_directory_description: "A short introduction shown on the directory home page."
     discourse_directory_entry_singular: "The singular name for a listed person, such as tattooer or plumber."
     discourse_directory_entry_plural: "The plural name for listed people, such as tattooers or plumbers."
+    discourse_directory_show_navigation_link: "Show the directory in the Discourse community navigation."
+    discourse_directory_as_homepage: "Redirect the site homepage to the public directory. The forum remains available at routes such as /latest and /categories."
   discourse_directory:
     active: "Active"
     add: "Add"

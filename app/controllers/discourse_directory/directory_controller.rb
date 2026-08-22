@@ -34,7 +34,12 @@ module DiscourseDirectory
       @record =
         Entry
           .active
-          .includes(:image_upload, :neighborhood, :specializations, shops: :neighborhood)
+          .includes(
+            :image_upload,
+            :neighborhood,
+            :specializations,
+            shops: :neighborhood
+          )
           .find_by(id: params[:id])
       raise Discourse::NotFound if @record.blank?
 
@@ -53,6 +58,19 @@ module DiscourseDirectory
 
       @custom_body_class = "discourse-directory discourse-directory--record"
       render :show
+    end
+
+    def sitemap
+      raise Discourse::NotFound if !SiteSetting.enable_sitemap
+
+      @entries = Entry.active.includes(:image_upload).ordered
+      @shops = Shop.active.ordered
+      @last_modified_at = [
+        Entry.active.maximum(:updated_at),
+        Shop.active.maximum(:updated_at)
+      ].compact.max
+      expires_in 1.hour, public: true
+      render layout: false, content_type: "text/xml; charset=UTF-8"
     end
 
     private

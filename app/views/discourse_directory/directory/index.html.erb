@@ -1,7 +1,7 @@
 <% content_for :title do %><%= SiteSetting.discourse_directory_title %><% end %>
 <% content_for :no_ember_head do %>
   <meta name="description" content="<%= SiteSetting.discourse_directory_description %>">
-  <link rel="canonical" href="<%= Discourse.base_url + directory_root_path %>">
+  <link rel="canonical" href="<%= Discourse.base_url_no_prefix + directory_root_path %>">
 <% end %>
 
 <main class="directory">

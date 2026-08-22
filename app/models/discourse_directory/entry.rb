@@ -29,7 +29,8 @@ module DiscourseDirectory
 
     before_validation :normalize_instagram_handle
     before_save :cook_bio, if: :will_save_change_to_bio_raw?
-    after_save :update_image_upload_reference, if: :saved_change_to_image_upload_id?
+    after_save :update_image_upload_reference,
+               if: :saved_change_to_image_upload_id?
 
     scope :active, -> { where(active: true) }
     scope :ordered, -> { order(:sort_order, :name, :id) }

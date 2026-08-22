@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc><%= Discourse.base_url_no_prefix + directory_root_path %></loc>
+    <% if @last_modified_at.present? %><lastmod><%= @last_modified_at.xmlschema %></lastmod><% end %>
+  </url>
+  <% @entries.each do |entry| %>
+    <url>
+      <loc><%= Discourse.base_url_no_prefix + directory_record_path(entry, "people") %></loc>
+      <lastmod><%= entry.updated_at.xmlschema %></lastmod>
+      <% if directory_image_url(entry).present? %>
+        <image:image>
+          <image:loc><%= directory_image_url(entry) %></image:loc>
+          <image:title><%= entry.name %></image:title>
+        </image:image>
+      <% end %>
+    </url>
+  <% end %>
+  <% @shops.each do |shop| %>
+    <url>
+      <loc><%= Discourse.base_url_no_prefix + directory_record_path(shop, "shops") %></loc>
+      <lastmod><%= shop.updated_at.xmlschema %></lastmod>
+    </url>
+  <% end %>
+</urlset>
