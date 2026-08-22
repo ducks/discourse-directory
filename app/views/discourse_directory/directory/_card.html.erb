@@ -1,8 +1,12 @@
 <article class="directory-card">
   <a class="directory-card__link" href="<%= directory_record_path(record, kind) %>">
-    <div class="directory-card__placeholder" aria-hidden="true">
-      <%= record.name.first.upcase %>
-    </div>
+    <% if kind == "people" && directory_image_url(record).present? %>
+      <img class="directory-card__image" src="<%= directory_image_url(record) %>" alt="<%= record.name %>" loading="lazy">
+    <% else %>
+      <div class="directory-card__placeholder" aria-hidden="true">
+        <%= record.name.first.upcase %>
+      </div>
+    <% end %>
 
     <div class="directory-card__body">
       <p class="directory-card__kind">

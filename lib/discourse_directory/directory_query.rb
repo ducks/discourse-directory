@@ -90,6 +90,7 @@ module DiscourseDirectory
     def filtered_entries
       scope =
         Entry.active.includes(
+          :image_upload,
           :neighborhood,
           :specializations,
           shops: :neighborhood

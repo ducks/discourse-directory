@@ -163,6 +163,7 @@ module DiscourseDirectory
 
     def save_entry
       Entry.transaction do
+        assign_entry_image
         @entry.save!
         @entry.specialization_ids =
           selected_ids(:specialization_ids, Specialization)
@@ -172,6 +173,32 @@ module DiscourseDirectory
     rescue ActiveRecord::RecordInvalid
       load_entry_options
       render :entry_form, status: :unprocessable_entity
+    end
+
+    def assign_entry_image
+      if params[:remove_image] == "1"
+        @entry.image_upload = nil
+        return
+      end
+
+      file = params.dig(:entry, :image)
+      return if file.blank?
+
+      if !FileHelper.is_supported_image?(file.original_filename)
+        @entry.errors.add(:image_upload, I18n.t("discourse_directory.image_must_be_image"))
+        raise ActiveRecord::RecordInvalid.new(@entry)
+      end
+
+      upload =
+        UploadCreator
+          .new(file.tempfile, file.original_filename, type: "discourse_directory")
+          .create_for(current_user.id)
+      if upload.errors.present?
+        upload.errors.full_messages.each { |message| @entry.errors.add(:image_upload, message) }
+        raise ActiveRecord::RecordInvalid.new(@entry)
+      end
+
+      @entry.image_upload = upload
     end
 
     def save_shop

@@ -10,6 +10,11 @@
   <%= form_with model: @entry, url: action, method: :post, class: "directory-editor" do |form| %>
     <label><span><%= t("discourse_directory.name") %></span><%= form.text_field :name, required: true, maxlength: 200 %></label>
     <label><span><%= t("discourse_directory.bio") %></span><%= form.text_area :bio_raw, rows: 10 %></label>
+    <label><span><%= t("discourse_directory.image") %></span><%= form.file_field :image, accept: "image/*" %></label>
+    <% if @entry.image_upload.present? %>
+      <img class="directory-editor__image" src="<%= directory_image_url(@entry) %>" alt="">
+      <label class="directory-editor__checkbox"><input type="checkbox" name="remove_image" value="1"> <span><%= t("discourse_directory.remove_image") %></span></label>
+    <% end %>
     <label><span><%= t("discourse_directory.instagram_handle") %></span><%= form.text_field :instagram_handle, maxlength: 100 %></label>
     <label><span><%= t("discourse_directory.booking_url") %></span><%= form.url_field :booking_url, maxlength: 2000 %></label>
     <label><span><%= t("discourse_directory.solo_neighborhood") %></span><%= form.collection_select :neighborhood_id, @neighborhoods, :id, :name, include_blank: true %></label>

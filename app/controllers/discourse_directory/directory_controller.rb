@@ -34,7 +34,7 @@ module DiscourseDirectory
       @record =
         Entry
           .active
-          .includes(:neighborhood, :specializations, shops: :neighborhood)
+          .includes(:image_upload, :neighborhood, :specializations, shops: :neighborhood)
           .find_by(id: params[:id])
       raise Discourse::NotFound if @record.blank?
 

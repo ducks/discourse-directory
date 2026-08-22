@@ -36,6 +36,12 @@ module DiscourseDirectory
       SiteSetting.discourse_directory_entry_plural
     end
 
+    def directory_image_url(record)
+      return if !record.respond_to?(:image_upload) || record.image_upload.blank?
+
+      GlobalPath.full_cdn_url(record.image_upload.url)
+    end
+
     def directory_json_ld(record, kind)
       canonical_url = Discourse.base_url + directory_record_path(record, kind)
       data = {
@@ -46,6 +52,7 @@ module DiscourseDirectory
         "url" => canonical_url,
       }
       data["description"] = directory_excerpt(record, 300) if record.bio_cooked.present?
+      data["image"] = directory_image_url(record) if directory_image_url(record).present?
 
       if kind == "people"
         add_person_json_ld(data, record)

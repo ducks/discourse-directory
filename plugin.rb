@@ -25,4 +25,8 @@ after_initialize do
   require_relative "app/models/discourse_directory/entry_shop"
   require_relative "app/models/discourse_directory/entry_specialization"
   require_relative "lib/discourse_directory/directory_query"
+
+  UploadSecurity.register_custom_public_type("discourse_directory")
+  public_reference_types = UploadSecurity::PUBLIC_UPLOAD_REFERENCE_TYPES
+  public_reference_types << DiscourseDirectory::Entry.name if !public_reference_types.include?(DiscourseDirectory::Entry.name)
 end
