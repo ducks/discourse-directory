@@ -1,0 +1,3 @@
+<%- if SiteSetting.discourse_directory_enabled && SiteSetting.enable_sitemap? %>
+Sitemap: <%= Discourse.base_url %>/directory/sitemap.xml
+<% end %>

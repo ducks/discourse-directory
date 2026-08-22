@@ -185,16 +185,23 @@ module DiscourseDirectory
       return if file.blank?
 
       if !FileHelper.is_supported_image?(file.original_filename)
-        @entry.errors.add(:image_upload, I18n.t("discourse_directory.image_must_be_image"))
+        @entry.errors.add(
+          :image_upload,
+          I18n.t("discourse_directory.image_must_be_image")
+        )
         raise ActiveRecord::RecordInvalid.new(@entry)
       end
 
       upload =
-        UploadCreator
-          .new(file.tempfile, file.original_filename, type: "discourse_directory")
-          .create_for(current_user.id)
+        UploadCreator.new(
+          file.tempfile,
+          file.original_filename,
+          type: "discourse_directory"
+        ).create_for(current_user.id)
       if upload.errors.present?
-        upload.errors.full_messages.each { |message| @entry.errors.add(:image_upload, message) }
+        upload.errors.full_messages.each do |message|
+          @entry.errors.add(:image_upload, message)
+        end
         raise ActiveRecord::RecordInvalid.new(@entry)
       end
 

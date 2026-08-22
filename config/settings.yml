@@ -10,3 +10,8 @@ plugins:
     default: "tradesperson"
   discourse_directory_entry_plural:
     default: "tradespeople"
+  discourse_directory_show_navigation_link:
+    default: true
+    client: true
+  discourse_directory_as_homepage:
+    default: false

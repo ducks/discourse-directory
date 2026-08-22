@@ -2,6 +2,7 @@
 
 DiscourseDirectory::Engine.routes.draw do
   root to: "directory#index"
+  get "sitemap.xml" => "directory#sitemap", :defaults => { format: :xml }
   get "people/:id(/:slug)" => "directory#person", :as => :person
   get "shops/:id(/:slug)" => "directory#shop", :as => :shop
 

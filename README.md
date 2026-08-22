@@ -18,6 +18,16 @@ directory taxonomy into the host site's global tag system.
 3. Add neighborhoods and specialisations, then create shops and people.
 4. Visit `/directory` to see the anonymous public directory.
 
+The plugin adds a Directory link to Discourse's community navigation. Enable
+`discourse directory as homepage` to redirect `/` to `/directory`; normal forum
+routes such as `/latest` and `/categories` remain available.
+
+When Discourse's sitemap setting is enabled, active people and shops are listed
+at `/directory/sitemap.xml`. The plugin advertises that sitemap in the default
+`robots.txt`, including on login-required sites where the forum topic sitemap
+is intentionally omitted. Sites with a manually overridden `robots.txt` must
+add the directory sitemap URL themselves.
+
 A person may belong to several shops and have several specialisations. Their
 neighborhoods are derived from those shops. A direct neighborhood can also be
 set for someone who works independently.

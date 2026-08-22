@@ -28,5 +28,13 @@ after_initialize do
 
   UploadSecurity.register_custom_public_type("discourse_directory")
   public_reference_types = UploadSecurity::PUBLIC_UPLOAD_REFERENCE_TYPES
-  public_reference_types << DiscourseDirectory::Entry.name if !public_reference_types.include?(DiscourseDirectory::Entry.name)
+  if !public_reference_types.include?(DiscourseDirectory::Entry.name)
+    public_reference_types << DiscourseDirectory::Entry.name
+  end
+
+  Discourse::Application.routes.prepend do
+    get "/",
+        to: redirect("#{Discourse.base_path}/directory"),
+        constraints: DiscourseDirectory::HomepageConstraint
+  end
 end
