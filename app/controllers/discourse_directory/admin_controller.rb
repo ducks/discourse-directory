@@ -1,0 +1,204 @@
+# frozen_string_literal: true
+
+module DiscourseDirectory
+  class AdminController < ::ApplicationController
+    requires_plugin PLUGIN_NAME
+    requires_login
+    helper DiscourseDirectory::DirectoryHelper
+
+    skip_before_action :preload_json, :check_xhr
+    before_action :ensure_staff
+
+    layout "no_ember"
+
+    def index
+      load_dashboard
+    end
+
+    def new_entry
+      @entry = Entry.new(active: true)
+      load_entry_options
+      render :entry_form
+    end
+
+    def create_entry
+      @entry = Entry.new(entry_attributes)
+      save_entry
+    end
+
+    def edit_entry
+      @entry = Entry.find(params[:id])
+      load_entry_options
+      render :entry_form
+    end
+
+    def update_entry
+      @entry = Entry.find(params[:id])
+      @entry.assign_attributes(entry_attributes)
+      save_entry
+    end
+
+    def destroy_entry
+      Entry.find(params[:id]).destroy!
+      redirect_to manage_path, status: :see_other
+    end
+
+    def new_shop
+      @shop = Shop.new(active: true)
+      load_shop_options
+      render :shop_form
+    end
+
+    def create_shop
+      @shop = Shop.new(shop_attributes)
+      save_shop
+    end
+
+    def edit_shop
+      @shop = Shop.find(params[:id])
+      load_shop_options
+      render :shop_form
+    end
+
+    def update_shop
+      @shop = Shop.find(params[:id])
+      @shop.assign_attributes(shop_attributes)
+      save_shop
+    end
+
+    def destroy_shop
+      Shop.find(params[:id]).destroy!
+      redirect_to manage_path, status: :see_other
+    end
+
+    def create_neighborhood
+      neighborhood = Neighborhood.new(name: params.require(:name))
+      redirect_after_taxonomy_save(neighborhood)
+    end
+
+    def destroy_neighborhood
+      Neighborhood.find(params[:id]).destroy!
+      redirect_to manage_path, status: :see_other
+    end
+
+    def create_specialization
+      specialization = Specialization.new(name: params.require(:name))
+      redirect_after_taxonomy_save(specialization)
+    end
+
+    def destroy_specialization
+      Specialization.find(params[:id]).destroy!
+      redirect_to manage_path, status: :see_other
+    end
+
+    private
+
+    def load_dashboard
+      @entries = Entry.includes(:shops, :specializations).ordered
+      @shops = Shop.includes(:neighborhood, :entries).ordered
+      @neighborhoods = Neighborhood.ordered
+      @specializations = Specialization.ordered
+      @custom_body_class = "discourse-directory discourse-directory--manage"
+    end
+
+    def load_entry_options
+      @neighborhoods = Neighborhood.ordered
+      @specializations = Specialization.ordered
+      @shops = Shop.ordered
+      @selected_specialization_ids =
+        (
+          if params.key?(:specialization_ids)
+            selected_ids(:specialization_ids, Specialization)
+          else
+            @entry.specialization_ids
+          end
+        )
+      @selected_shop_ids =
+        params.key?(:shop_ids) ? selected_ids(:shop_ids, Shop) : @entry.shop_ids
+      @custom_body_class = "discourse-directory discourse-directory--manage"
+    end
+
+    def load_shop_options
+      @neighborhoods = Neighborhood.ordered
+      @custom_body_class = "discourse-directory discourse-directory--manage"
+    end
+
+    def entry_attributes
+      params
+        .require(:entry)
+        .permit(
+          :name,
+          :bio_raw,
+          :instagram_handle,
+          :booking_url,
+          :neighborhood_id,
+          :sort_order,
+          :active
+        )
+        .tap do |attributes|
+          attributes[:neighborhood_id] = nil if attributes[
+            :neighborhood_id
+          ].blank?
+        end
+    end
+
+    def shop_attributes
+      params
+        .require(:shop)
+        .permit(
+          :name,
+          :bio_raw,
+          :address,
+          :website_url,
+          :neighborhood_id,
+          :sort_order,
+          :active
+        )
+        .tap do |attributes|
+          attributes[:neighborhood_id] = nil if attributes[
+            :neighborhood_id
+          ].blank?
+        end
+    end
+
+    def save_entry
+      Entry.transaction do
+        @entry.save!
+        @entry.specialization_ids =
+          selected_ids(:specialization_ids, Specialization)
+        @entry.shop_ids = selected_ids(:shop_ids, Shop)
+      end
+      redirect_to manage_path, status: :see_other
+    rescue ActiveRecord::RecordInvalid
+      load_entry_options
+      render :entry_form, status: :unprocessable_entity
+    end
+
+    def save_shop
+      @shop.save!
+      redirect_to manage_path, status: :see_other
+    rescue ActiveRecord::RecordInvalid
+      load_shop_options
+      render :shop_form, status: :unprocessable_entity
+    end
+
+    def selected_ids(key, model)
+      ids = Array(params[key]).filter_map { |id| Integer(id, exception: false) }
+      model.where(id: ids).pluck(:id)
+    end
+
+    def redirect_after_taxonomy_save(record)
+      if record.save
+        redirect_to manage_path, status: :see_other
+      else
+        redirect_to manage_path,
+                    alert: record.errors.full_messages.to_sentence,
+                    status: :see_other
+      end
+    end
+
+    def manage_path
+      "#{Discourse.base_path}/directory/manage"
+    end
+  end
+end

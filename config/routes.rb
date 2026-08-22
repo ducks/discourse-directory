@@ -1,0 +1,29 @@
+# frozen_string_literal: true
+
+DiscourseDirectory::Engine.routes.draw do
+  root to: "directory#index"
+  get "people/:id(/:slug)" => "directory#person", :as => :person
+  get "shops/:id(/:slug)" => "directory#shop", :as => :shop
+
+  get "manage" => "admin#index"
+  get "manage/people/new" => "admin#new_entry"
+  post "manage/people" => "admin#create_entry"
+  get "manage/people/:id/edit" => "admin#edit_entry"
+  post "manage/people/:id" => "admin#update_entry"
+  delete "manage/people/:id" => "admin#destroy_entry"
+
+  get "manage/shops/new" => "admin#new_shop"
+  post "manage/shops" => "admin#create_shop"
+  get "manage/shops/:id/edit" => "admin#edit_shop"
+  post "manage/shops/:id" => "admin#update_shop"
+  delete "manage/shops/:id" => "admin#destroy_shop"
+
+  post "manage/neighborhoods" => "admin#create_neighborhood"
+  delete "manage/neighborhoods/:id" => "admin#destroy_neighborhood"
+  post "manage/specializations" => "admin#create_specialization"
+  delete "manage/specializations/:id" => "admin#destroy_specialization"
+end
+
+Discourse::Application.routes.append do
+  mount ::DiscourseDirectory::Engine, at: "/directory"
+end

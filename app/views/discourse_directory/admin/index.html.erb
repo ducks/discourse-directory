@@ -1,0 +1,85 @@
+<% content_for :title do %><%= t("discourse_directory.manage") %> - <%= SiteSetting.discourse_directory_title %><% end %>
+<% content_for :no_ember_head do %><meta name="robots" content="noindex"><% end %>
+
+<main class="directory directory-manage">
+  <header class="directory-manage__header">
+    <div>
+      <a href="<%= directory_root_path %>"><%= t("discourse_directory.back_to_directory") %></a>
+      <h1><%= t("discourse_directory.manage") %></h1>
+    </div>
+    <div class="directory-manage__actions">
+      <a class="btn btn-primary" href="<%= directory_manage_path %>/people/new"><%= t("discourse_directory.add_person", label: directory_entry_label) %></a>
+      <a class="btn" href="<%= directory_manage_path %>/shops/new"><%= t("discourse_directory.add_shop") %></a>
+    </div>
+  </header>
+
+  <section class="directory-manage__section">
+    <h2><%= directory_entries_label.titleize %></h2>
+    <% if @entries.present? %>
+      <table class="directory-manage__table">
+        <thead><tr><th><%= t("discourse_directory.name") %></th><th><%= t("discourse_directory.shops") %></th><th><%= t("discourse_directory.status") %></th><th></th></tr></thead>
+        <tbody>
+          <% @entries.each do |entry| %>
+            <tr>
+              <td><%= entry.name %></td>
+              <td><%= entry.shops.map(&:name).join(", ") %></td>
+              <td><%= entry.active? ? t("discourse_directory.active") : t("discourse_directory.inactive") %></td>
+              <td><a href="<%= directory_manage_path %>/people/<%= entry.id %>/edit"><%= t("discourse_directory.edit") %></a></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p><%= t("discourse_directory.no_people") %></p>
+    <% end %>
+  </section>
+
+  <section class="directory-manage__section">
+    <h2><%= t("discourse_directory.shops") %></h2>
+    <% if @shops.present? %>
+      <table class="directory-manage__table">
+        <thead><tr><th><%= t("discourse_directory.name") %></th><th><%= t("discourse_directory.neighborhood") %></th><th><%= t("discourse_directory.status") %></th><th></th></tr></thead>
+        <tbody>
+          <% @shops.each do |shop| %>
+            <tr>
+              <td><%= shop.name %></td>
+              <td><%= shop.neighborhood&.name %></td>
+              <td><%= shop.active? ? t("discourse_directory.active") : t("discourse_directory.inactive") %></td>
+              <td><a href="<%= directory_manage_path %>/shops/<%= shop.id %>/edit"><%= t("discourse_directory.edit") %></a></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p><%= t("discourse_directory.no_shops") %></p>
+    <% end %>
+  </section>
+
+  <div class="directory-manage__taxonomy-grid">
+    <section class="directory-manage__section">
+      <h2><%= t("discourse_directory.neighborhoods") %></h2>
+      <%= form_with url: "#{directory_manage_path}/neighborhoods", method: :post, class: "directory-inline-form" do %>
+        <input name="name" required maxlength="100" placeholder="<%= t("discourse_directory.neighborhood") %>">
+        <button class="btn" type="submit"><%= t("discourse_directory.add") %></button>
+      <% end %>
+      <ul class="directory-manage__taxonomy-list">
+        <% @neighborhoods.each do |neighborhood| %>
+          <li><span><%= neighborhood.name %></span><%= form_with url: "#{directory_manage_path}/neighborhoods/#{neighborhood.id}", method: :delete do %><button class="btn btn-small" type="submit"><%= t("discourse_directory.remove") %></button><% end %></li>
+        <% end %>
+      </ul>
+    </section>
+
+    <section class="directory-manage__section">
+      <h2><%= t("discourse_directory.specializations") %></h2>
+      <%= form_with url: "#{directory_manage_path}/specializations", method: :post, class: "directory-inline-form" do %>
+        <input name="name" required maxlength="100" placeholder="<%= t("discourse_directory.specialization") %>">
+        <button class="btn" type="submit"><%= t("discourse_directory.add") %></button>
+      <% end %>
+      <ul class="directory-manage__taxonomy-list">
+        <% @specializations.each do |specialization| %>
+          <li><span><%= specialization.name %></span><%= form_with url: "#{directory_manage_path}/specializations/#{specialization.id}", method: :delete do %><button class="btn btn-small" type="submit"><%= t("discourse_directory.remove") %></button><% end %></li>
+        <% end %>
+      </ul>
+    </section>
+  </div>
+</main>

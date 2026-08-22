@@ -1,0 +1,27 @@
+<% content_for :title do %><%= @shop.persisted? ? t("discourse_directory.edit_shop") : t("discourse_directory.add_shop") %><% end %>
+<% content_for :no_ember_head do %><meta name="robots" content="noindex"><% end %>
+
+<main class="directory directory-manage">
+  <a href="<%= directory_manage_path %>"><%= t("discourse_directory.back_to_manage") %></a>
+  <h1><%= @shop.persisted? ? t("discourse_directory.edit_shop") : t("discourse_directory.add_shop") %></h1>
+
+  <% if @shop.errors.present? %><div class="directory-notice"><%= @shop.errors.full_messages.to_sentence %></div><% end %>
+  <% action = @shop.persisted? ? "#{directory_manage_path}/shops/#{@shop.id}" : "#{directory_manage_path}/shops" %>
+  <%= form_with model: @shop, url: action, method: :post, class: "directory-editor" do |form| %>
+    <label><span><%= t("discourse_directory.name") %></span><%= form.text_field :name, required: true, maxlength: 200 %></label>
+    <label><span><%= t("discourse_directory.bio") %></span><%= form.text_area :bio_raw, rows: 10 %></label>
+    <label><span><%= t("discourse_directory.address") %></span><%= form.text_field :address, maxlength: 500 %></label>
+    <label><span><%= t("discourse_directory.website_url") %></span><%= form.url_field :website_url, maxlength: 2000 %></label>
+    <label><span><%= t("discourse_directory.neighborhood") %></span><%= form.collection_select :neighborhood_id, @neighborhoods, :id, :name, include_blank: true %></label>
+    <label><span><%= t("discourse_directory.sort_order") %></span><%= form.number_field :sort_order %></label>
+    <input type="hidden" name="shop[active]" value="0">
+    <label class="directory-editor__checkbox"><%= form.check_box :active, include_hidden: false %> <span><%= t("discourse_directory.active") %></span></label>
+    <button class="btn btn-primary" type="submit"><%= t("discourse_directory.save") %></button>
+  <% end %>
+
+  <% if @shop.persisted? %>
+    <%= form_with url: "#{directory_manage_path}/shops/#{@shop.id}", method: :delete, class: "directory-delete-form" do %>
+      <button class="btn btn-danger" type="submit"><%= t("discourse_directory.delete") %></button>
+    <% end %>
+  <% end %>
+</main>

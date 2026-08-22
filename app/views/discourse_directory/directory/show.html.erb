@@ -1,0 +1,71 @@
+<% content_for :title do %><%= @record.name %> - <%= SiteSetting.discourse_directory_title %><% end %>
+<% content_for :no_ember_head do %>
+  <meta name="description" content="<%= directory_excerpt(@record) %>">
+  <link rel="canonical" href="<%= Discourse.base_url + directory_record_path(@record, @kind) %>">
+  <script type="application/ld+json"><%= json_escape(directory_json_ld(@record, @kind).to_json).html_safe %></script>
+<% end %>
+
+<main class="directory directory-record">
+  <a class="directory-record__back" href="<%= directory_root_path(kind: @kind) %>"><%= t("discourse_directory.back_to_directory") %></a>
+
+  <article class="directory-record__article">
+    <header class="directory-record__header directory-record__header--text-only">
+      <div>
+        <p class="directory-record__kind"><%= @kind == "people" ? directory_entry_label : t("discourse_directory.shop") %></p>
+        <h1 class="directory-record__title"><%= @record.name %></h1>
+
+        <% if @kind == "people" %>
+          <% labels = @record.specializations.map(&:name) + @record.all_neighborhoods.map(&:name) %>
+        <% else %>
+          <% labels = [@record.neighborhood&.name].compact %>
+        <% end %>
+        <% if labels.present? %>
+          <ul class="directory-tags directory-tags--large">
+            <% labels.each do |label| %><li class="directory-tags__item"><%= label %></li><% end %>
+          </ul>
+        <% end %>
+      </div>
+    </header>
+
+    <% if @record.bio_cooked.present? %>
+      <div class="directory-record__content cooked"><%= @record.bio_cooked.html_safe %></div>
+    <% end %>
+
+    <div class="directory-record__actions">
+      <% if @kind == "people" && @record.instagram_handle.present? %>
+        <a class="btn" href="https://instagram.com/<%= @record.instagram_handle %>" rel="noopener"><%= t("discourse_directory.instagram") %></a>
+      <% end %>
+      <% if @kind == "people" && @record.booking_url.present? %>
+        <a class="btn btn-primary" href="<%= @record.booking_url %>" rel="noopener"><%= t("discourse_directory.book") %></a>
+      <% end %>
+      <% if @kind == "shops" && @record.website_url.present? %>
+        <a class="btn btn-primary" href="<%= @record.website_url %>" rel="noopener"><%= t("discourse_directory.website") %></a>
+      <% end %>
+    </div>
+    <% if @kind == "shops" && @record.address.present? %><p class="directory-record__address"><%= @record.address %></p><% end %>
+  </article>
+
+  <section class="directory-affiliations">
+    <h2><%= t(@kind == "people" ? "discourse_directory.works_at" : "discourse_directory.works_here") %></h2>
+    <% related_records = @kind == "people" ? @record.shops.active.ordered : @record.entries.active.ordered %>
+    <% if related_records.present? %>
+      <div class="directory-grid directory-grid--compact">
+        <% related_records.each do |related| %>
+          <% related_kind = @kind == "people" ? "shops" : "people" %>
+          <article class="directory-related-card">
+            <h3><a href="<%= directory_record_path(related, related_kind) %>"><%= related.name %></a></h3>
+          </article>
+        <% end %>
+      </div>
+    <% else %>
+      <p><%= t("discourse_directory.no_affiliations") %></p>
+    <% end %>
+  </section>
+
+  <% if guardian.is_staff? %>
+    <aside class="directory-staff-tools">
+      <% edit_path = @kind == "people" ? "#{directory_manage_path}/people/#{@record.id}/edit" : "#{directory_manage_path}/shops/#{@record.id}/edit" %>
+      <a class="btn" href="<%= edit_path %>"><%= @kind == "people" ? t("discourse_directory.edit_entry", label: directory_entry_label) : t("discourse_directory.edit_shop") %></a>
+    </aside>
+  <% end %>
+</main>

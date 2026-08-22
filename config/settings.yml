@@ -1,0 +1,12 @@
+plugins:
+  discourse_directory_enabled:
+    default: false
+    client: true
+  discourse_directory_title:
+    default: "Local directory"
+  discourse_directory_description:
+    default: "Find local tradespeople and the shops where they work."
+  discourse_directory_entry_singular:
+    default: "tradesperson"
+  discourse_directory_entry_plural:
+    default: "tradespeople"

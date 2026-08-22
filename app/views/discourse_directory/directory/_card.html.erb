@@ -1,0 +1,25 @@
+<article class="directory-card">
+  <a class="directory-card__link" href="<%= directory_record_path(record, kind) %>">
+    <div class="directory-card__placeholder" aria-hidden="true">
+      <%= record.name.first.upcase %>
+    </div>
+
+    <div class="directory-card__body">
+      <p class="directory-card__kind">
+        <%= kind == "people" ? directory_entry_label : t("discourse_directory.shop") %>
+      </p>
+      <h2 class="directory-card__title"><%= record.name %></h2>
+      <p class="directory-card__excerpt"><%= directory_excerpt(record) %></p>
+
+      <% labels = kind == "people" ? record.specializations.map(&:name) : [] %>
+      <% labels += kind == "people" ? record.all_neighborhoods.map(&:name) : [record.neighborhood&.name].compact %>
+      <% if labels.present? %>
+        <ul class="directory-tags">
+          <% labels.each do |label| %>
+            <li class="directory-tags__item"><%= label %></li>
+          <% end %>
+        </ul>
+      <% end %>
+    </div>
+  </a>
+</article>
