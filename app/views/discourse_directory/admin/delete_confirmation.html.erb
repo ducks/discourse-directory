@@ -1,0 +1,16 @@
+<% content_for :title do %><%= t("discourse_directory.confirm_delete_title", name: @record.name) %><% end %>
+<% content_for :no_ember_head do %><meta name="robots" content="noindex"><% end %>
+
+<main class="directory directory-manage">
+  <a href="<%= directory_manage_path %>"><%= t("discourse_directory.back_to_manage") %></a>
+  <section class="directory-manage__section directory-delete-confirmation">
+    <h1><%= t("discourse_directory.confirm_delete_title", name: @record.name) %></h1>
+    <p><%= t("discourse_directory.confirm_delete_description") %></p>
+    <div class="directory-manage__actions">
+      <%= form_with url: "#{directory_manage_path}/#{@kind}/#{@record.id}", method: :delete do %>
+        <button class="btn btn-danger" type="submit"><%= t("discourse_directory.delete_permanently") %></button>
+      <% end %>
+      <a class="btn" href="<%= directory_manage_path %>/<%= @kind %>/<%= @record.id %>/edit"><%= t("discourse_directory.cancel") %></a>
+    </div>
+  </section>
+</main>
