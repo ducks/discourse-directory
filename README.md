@@ -105,3 +105,7 @@ plugins/discourse-directory/script/release-check
 The script prepares the test database, applies all plugin migrations, runs the
 complete plugin spec suite, and lints its JavaScript. Set `DISCOURSE_ROOT` when
 the plugin is not mounted beneath a checkout's `plugins` directory.
+
+## License
+
+This plugin is available under the [MIT License](LICENSE).
