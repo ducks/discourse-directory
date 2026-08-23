@@ -60,6 +60,28 @@ RSpec.describe DiscourseDirectory::DirectoryController do
     expect(response.body).to include(person.name)
   end
 
+  it "links to an anonymous listing correction and removal process" do
+    SiteSetting.login_required = true
+    SiteSetting.contact_email = "directory@example.com"
+
+    get "/directory"
+
+    expect(response.status).to eq(200)
+    expect(response.body).to include(
+      "Request a correction or removal",
+      "/directory/removal"
+    )
+
+    get "/directory/removal"
+
+    expect(response.status).to eq(200)
+    expect(response.body).to include(
+      "Request a listing correction or removal",
+      "mailto:directory@example.com",
+      "What happens next"
+    )
+  end
+
   it "switches between people and shops" do
     get "/directory", params: { kind: "shops" }
 

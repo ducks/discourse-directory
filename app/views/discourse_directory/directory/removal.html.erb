@@ -1,0 +1,29 @@
+<% content_for :title do %><%= t("discourse_directory.removal_title") %> - <%= SiteSetting.discourse_directory_title %><% end %>
+<% content_for :no_ember_head do %>
+  <meta name="description" content="<%= t("discourse_directory.removal_description") %>">
+  <link rel="canonical" href="<%= Discourse.base_url_no_prefix + directory_removal_path %>">
+<% end %>
+
+<main class="directory directory-removal">
+  <a class="directory-record__back" href="<%= directory_root_path %>"><%= t("discourse_directory.back_to_directory") %></a>
+
+  <article class="directory-removal__content">
+    <h1><%= t("discourse_directory.removal_title") %></h1>
+    <p><%= t("discourse_directory.removal_description") %></p>
+
+    <h2><%= t("discourse_directory.removal_how_title") %></h2>
+    <p>
+      <%= t("discourse_directory.removal_how_description_html", email: mail_to(SiteSetting.contact_email)) %>
+    </p>
+    <ul>
+      <li><%= t("discourse_directory.removal_include_name") %></li>
+      <li><%= t("discourse_directory.removal_include_url") %></li>
+      <li><%= t("discourse_directory.removal_include_request") %></li>
+    </ul>
+
+    <h2><%= t("discourse_directory.removal_next_title") %></h2>
+    <p><%= t("discourse_directory.removal_next_description") %></p>
+  </article>
+
+  <%= render "footer" %>
+</main>
