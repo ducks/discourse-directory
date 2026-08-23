@@ -10,6 +10,23 @@ Directory records are plugin-owned data, not Discourse users, topics, or tags.
 That keeps public listings independent from forum membership and avoids leaking
 directory taxonomy into the host site's global tag system.
 
+## Installation
+
+Add the plugin to your Discourse container configuration:
+
+```yaml
+hooks:
+  after_code:
+    - exec:
+        cd: $home/plugins
+        cmd:
+          - git clone https://github.com/ducks/discourse-directory.git
+```
+
+Rebuild the container, then enable `discourse_directory_enabled` in the admin
+site settings. The plugin requires Discourse `3.5.0` or newer and follows the
+current Discourse plugin API rather than maintaining separate release branches.
+
 ## Setup
 
 1. Enable `discourse directory enabled` and set the directory title,
@@ -49,3 +66,31 @@ as directory portfolio items.
 The public directory deliberately remains available when Discourse's
 `login_required` setting is enabled. Member accounts, an invite-only forum, and
 self-service listing management are outside this plugin's scope.
+
+## Operations and support
+
+Directory records and relationships live in the Discourse database and are
+included in normal Discourse backups. Uploaded and synchronized profile images
+use Discourse's upload store and follow its configured local or object-storage
+backup policy.
+
+Before upgrading a production site, take a normal Discourse backup and test the
+upgrade on a staging restore. Bugs and feature requests can be filed in this
+repository's issue tracker. Instagram synchronization is explicitly
+best-effort because it relies on Instagram's public page response; the public
+directory and manually curated data do not depend on a successful sync.
+
+## Development
+
+Run the plugin specs and frontend lint from a Discourse checkout with this
+repository mounted at `plugins/discourse-directory`:
+
+```sh
+LOAD_PLUGINS=1 bin/rspec plugins/discourse-directory/spec/
+pnpm eslint --config eslint.config.mjs \
+  plugins/discourse-directory/assets/javascripts \
+  plugins/discourse-directory/test/javascripts
+```
+
+Pull requests and pushes to `main` run the reusable Discourse plugin CI
+workflow against the current Discourse test environment.
