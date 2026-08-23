@@ -82,6 +82,19 @@ RSpec.describe DiscourseDirectory::DirectoryController do
     )
   end
 
+  it "falls back to the public About page without a contact email" do
+    SiteSetting.contact_email = ""
+
+    get "/directory/removal"
+
+    expect(response.status).to eq(200)
+    expect(response.body).to include(
+      "Use the contact information on",
+      %(href="/about")
+    )
+    expect(response.body).not_to include("mailto:")
+  end
+
   it "switches between people and shops" do
     get "/directory", params: { kind: "shops" }
 
