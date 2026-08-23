@@ -94,3 +94,14 @@ pnpm eslint --config eslint.config.mjs \
 
 Pull requests and pushes to `main` run the reusable Discourse plugin CI
 workflow against the current Discourse test environment.
+
+For a local pre-release check, mount the plugin in a Discourse checkout and
+run:
+
+```sh
+plugins/discourse-directory/script/release-check
+```
+
+The script prepares the test database, applies all plugin migrations, runs the
+complete plugin spec suite, and lints its JavaScript. Set `DISCOURSE_ROOT` when
+the plugin is not mounted beneath a checkout's `plugins` directory.

@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+plugin_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+discourse_root="${DISCOURSE_ROOT:-$(cd "${plugin_root}/../.." && pwd)}"
+
+if [[ ! -x "${discourse_root}/bin/rails" ]]; then
+  echo "Could not find a Discourse checkout at ${discourse_root}." >&2
+  echo "Mount this plugin under plugins/discourse-directory or set DISCOURSE_ROOT." >&2
+  exit 1
+fi
+
+cd "${discourse_root}"
+
+echo "Preparing the test database and applying plugin migrations..."
+RAILS_ENV=test LOAD_PLUGINS=1 bin/rails db:prepare
+
+echo "Running discourse-directory specs..."
+LOAD_PLUGINS=1 bin/rspec plugins/discourse-directory/spec/
+
+echo "Linting discourse-directory JavaScript..."
+pnpm eslint --config eslint.config.mjs \
+  plugins/discourse-directory/assets/javascripts \
+  plugins/discourse-directory/test/javascripts
+
+echo "Release checks passed."
