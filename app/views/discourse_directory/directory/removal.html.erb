@@ -13,7 +13,11 @@
 
     <h2><%= t("discourse_directory.removal_how_title") %></h2>
     <p>
-      <%= t("discourse_directory.removal_how_description_html", email: mail_to(SiteSetting.contact_email)) %>
+      <% if SiteSetting.contact_email.present? %>
+        <%= t("discourse_directory.removal_how_description_html", email: mail_to(SiteSetting.contact_email)) %>
+      <% else %>
+        <%= t("discourse_directory.removal_how_fallback_html", about: link_to(t("discourse_directory.about_this_site"), "#{Discourse.base_path}/about")) %>
+      <% end %>
     </p>
     <ul>
       <li><%= t("discourse_directory.removal_include_name") %></li>

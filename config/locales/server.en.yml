@@ -67,6 +67,8 @@ en:
     removal_description: "If you are listed in this directory, represent a listed shop, or believe a listing is inaccurate, you can ask us to correct or remove it."
     removal_how_title: "How to make a request"
     removal_how_description_html: "Email %{email} and include:"
+    removal_how_fallback_html: "Use the contact information on %{about} and include:"
+    about_this_site: "the site’s About page"
     removal_include_name: "The name of the person or shop in the listing"
     removal_include_url: "A link to the directory page"
     removal_include_request: "What you would like corrected or removed"
