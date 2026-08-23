@@ -380,6 +380,26 @@
   margin-top: 2rem;
 }
 
+.directory-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 4rem;
+  padding-top: 1.5rem;
+  color: var(--primary-medium);
+  border-top: 1px solid var(--primary-low);
+}
+
+.directory-removal__content {
+  max-width: 48rem;
+  margin-top: 2rem;
+  line-height: 1.6;
+}
+
+.directory-removal__content h1 {
+  font-size: var(--font-up-5);
+}
+
 @media (width <= 48rem) {
   .directory-grid,
   .directory-grid--compact {

@@ -60,6 +60,10 @@ module DiscourseDirectory
       render :show
     end
 
+    def removal
+      @custom_body_class = "discourse-directory discourse-directory--removal"
+    end
+
     def sitemap
       raise Discourse::NotFound if !SiteSetting.enable_sitemap
 
