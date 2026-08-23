@@ -1,0 +1,23 @@
+name: Screenshots
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "app/**"
+      - "assets/**"
+      - "config/screenshots.yml"
+      - "plugin.rb"
+      - "spec/screenshot_seed.rb"
+      - ".github/workflows/screenshots.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  screenshots:
+    uses: ducks/discourse-plugin-screenshots/.github/workflows/plugin-screenshots.yml@main

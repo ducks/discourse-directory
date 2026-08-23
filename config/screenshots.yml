@@ -1,0 +1,12 @@
+# Manifest consumed by discourse-plugin-screenshots. The seed is idempotent so
+# the same database can be reused for local captures and workflow retries.
+seed: spec/screenshot_seed.rb
+
+urls:
+  - path: /directory
+    name: people
+    description: Public people directory
+
+  - path: /directory?kind=shops
+    name: shops
+    description: Public shop directory
