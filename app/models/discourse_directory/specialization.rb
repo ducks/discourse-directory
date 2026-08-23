@@ -4,7 +4,7 @@ module DiscourseDirectory
   class Specialization < ActiveRecord::Base
     self.table_name = "discourse_directory_specializations"
 
-    has_many :entry_specializations, dependent: :destroy
+    has_many :entry_specializations, dependent: :restrict_with_error
     has_many :entries, through: :entry_specializations
 
     validates :name,

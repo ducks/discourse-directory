@@ -44,8 +44,6 @@
   <% end %>
 
   <% if @entry.persisted? %>
-    <%= form_with url: "#{directory_manage_path}/people/#{@entry.id}", method: :delete, class: "directory-delete-form" do %>
-      <button class="btn btn-danger" type="submit"><%= t("discourse_directory.delete") %></button>
-    <% end %>
+    <a class="btn btn-danger directory-delete-form" href="<%= directory_manage_path %>/people/<%= @entry.id %>/delete"><%= t("discourse_directory.delete") %></a>
   <% end %>
 </main>

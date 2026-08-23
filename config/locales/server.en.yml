@@ -1,4 +1,8 @@
 en:
+  errors:
+    messages:
+      restrict_dependent_destroy:
+        has_many: "Cannot delete this record while %{record} are still assigned to it"
   site_settings:
     discourse_directory_enabled: "Enable the public trade directory."
     discourse_directory_instagram_sync_enabled: "Refresh directory Instagram profile data and images once per day."
@@ -21,8 +25,12 @@ en:
     bio: "Biography"
     book: "Book"
     booking_url: "Booking URL"
+    cancel: "Cancel"
     clear_filters: "Clear filters"
     delete: "Delete"
+    delete_permanently: "Delete permanently"
+    confirm_delete_title: "Delete %{name}?"
+    confirm_delete_description: "This permanently removes the directory record and its relationships. This action cannot be undone."
     directory_sections: "Directory sections"
     edit: "Edit"
     edit_entry: "Edit %{label}"

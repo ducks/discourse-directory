@@ -114,6 +114,38 @@ RSpec.describe DiscourseDirectory::AdminController do
     )
   end
 
+  it "requires a confirmation page before permanently deleting a record" do
+    sign_in(admin)
+    entry = DiscourseDirectory::Entry.create!(name: "River Stone")
+
+    get "/directory/manage/people/#{entry.id}/delete"
+
+    expect(response.status).to eq(200)
+    expect(response.body).to include("Delete River Stone?", "cannot be undone")
+    expect(DiscourseDirectory::Entry.exists?(entry.id)).to eq(true)
+
+    delete "/directory/manage/people/#{entry.id}"
+
+    expect(response).to redirect_to("/directory/manage")
+    expect(DiscourseDirectory::Entry.exists?(entry.id)).to eq(false)
+  end
+
+  it "refuses to remove taxonomy that is still assigned" do
+    sign_in(admin)
+    neighborhood = DiscourseDirectory::Neighborhood.create!(name: "Mississippi")
+    shop =
+      DiscourseDirectory::Shop.create!(
+        name: "Rose City Tattoo",
+        neighborhood: neighborhood,
+      )
+
+    delete "/directory/manage/neighborhoods/#{neighborhood.id}"
+
+    expect(response).to redirect_to("/directory/manage")
+    expect(DiscourseDirectory::Neighborhood.exists?(neighborhood.id)).to eq(true)
+    expect(shop.reload.neighborhood).to eq(neighborhood)
+  end
+
   it "shows Instagram synchronization status on the dashboard" do
     sign_in(admin)
     DiscourseDirectory::Entry.create!(

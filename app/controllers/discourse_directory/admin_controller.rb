@@ -38,6 +38,12 @@ module DiscourseDirectory
       save_entry
     end
 
+    def delete_entry
+      @record = Entry.find(params[:id])
+      @kind = "people"
+      render_delete_confirmation
+    end
+
     def destroy_entry
       Entry.find(params[:id]).destroy!
       redirect_to manage_path, status: :see_other
@@ -70,6 +76,12 @@ module DiscourseDirectory
       save_shop
     end
 
+    def delete_shop
+      @record = Shop.find(params[:id])
+      @kind = "shops"
+      render_delete_confirmation
+    end
+
     def destroy_shop
       Shop.find(params[:id]).destroy!
       redirect_to manage_path, status: :see_other
@@ -85,8 +97,7 @@ module DiscourseDirectory
     end
 
     def destroy_neighborhood
-      Neighborhood.find(params[:id]).destroy!
-      redirect_to manage_path, status: :see_other
+      destroy_taxonomy(Neighborhood.find(params[:id]))
     end
 
     def create_specialization
@@ -95,8 +106,7 @@ module DiscourseDirectory
     end
 
     def destroy_specialization
-      Specialization.find(params[:id]).destroy!
-      redirect_to manage_path, status: :see_other
+      destroy_taxonomy(Specialization.find(params[:id]))
     end
 
     private
@@ -129,6 +139,11 @@ module DiscourseDirectory
     def load_shop_options
       @neighborhoods = Neighborhood.ordered
       @custom_body_class = "discourse-directory discourse-directory--manage"
+    end
+
+    def render_delete_confirmation
+      @custom_body_class = "discourse-directory discourse-directory--manage"
+      render :delete_confirmation
     end
 
     def entry_attributes
@@ -232,6 +247,16 @@ module DiscourseDirectory
 
     def redirect_after_taxonomy_save(record)
       if record.save
+        redirect_to manage_path, status: :see_other
+      else
+        redirect_to manage_path,
+                    alert: record.errors.full_messages.to_sentence,
+                    status: :see_other
+      end
+    end
+
+    def destroy_taxonomy(record)
+      if record.destroy
         redirect_to manage_path, status: :see_other
       else
         redirect_to manage_path,

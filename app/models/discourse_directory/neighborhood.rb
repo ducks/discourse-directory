@@ -4,8 +4,8 @@ module DiscourseDirectory
   class Neighborhood < ActiveRecord::Base
     self.table_name = "discourse_directory_neighborhoods"
 
-    has_many :entries, dependent: :nullify
-    has_many :shops, dependent: :nullify
+    has_many :entries, dependent: :restrict_with_error
+    has_many :shops, dependent: :restrict_with_error
 
     validates :name,
               presence: true,
