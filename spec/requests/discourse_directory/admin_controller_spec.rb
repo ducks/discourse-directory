@@ -35,8 +35,7 @@ RSpec.describe DiscourseDirectory::AdminController do
 
     neighborhood = DiscourseDirectory::Neighborhood.last
     specialization = DiscourseDirectory::Specialization.last
-    shop =
-      DiscourseDirectory::Shop.create!(name: "Rose City Tattoo", neighborhood:)
+    shop = DiscourseDirectory::Shop.create!(name: "Rose City Tattoo", neighborhood:)
 
     post "/directory/manage/people",
          params: {
@@ -45,10 +44,10 @@ RSpec.describe DiscourseDirectory::AdminController do
              bio_raw: "Botanical **tattooing**.",
              instagram_handle: "@river.stone",
              booking_url: "https://example.com/book",
-             active: "1"
+             active: "1",
            },
            specialization_ids: [specialization.id],
-           shop_ids: [shop.id]
+           shop_ids: [shop.id],
          }
 
     entry = DiscourseDirectory::Entry.last
@@ -64,29 +63,20 @@ RSpec.describe DiscourseDirectory::AdminController do
     sign_in(admin)
     image = Rack::Test::UploadedFile.new(file_from_fixtures("logo.png"))
 
-    post "/directory/manage/people",
-         params: {
-           entry: {
-             name: "River Stone",
-             image:,
-             active: "1"
-           }
-         }
+    post "/directory/manage/people", params: { entry: { name: "River Stone", image:, active: "1" } }
 
     entry = DiscourseDirectory::Entry.last
     expect(response).to redirect_to("/directory/manage")
     expect(entry.image_upload).to be_present
-    expect(
-      UploadReference.exists?(upload: entry.image_upload, target: entry)
-    ).to eq(true)
+    expect(UploadReference.exists?(upload: entry.image_upload, target: entry)).to eq(true)
 
     post "/directory/manage/people/#{entry.id}",
          params: {
            entry: {
              name: entry.name,
-             active: "1"
+             active: "1",
            },
-           remove_image: "1"
+           remove_image: "1",
          }
 
     expect(entry.reload.image_upload).to be_nil
@@ -102,15 +92,15 @@ RSpec.describe DiscourseDirectory::AdminController do
              name: "New Name",
              active: "0",
              instagram_handle: "@new.shop",
-             website_url: "https://example.com"
-           }
+             website_url: "https://example.com",
+           },
          }
 
     expect(response).to redirect_to("/directory/manage")
     expect(shop.reload).to have_attributes(
       name: "New Name",
       active: false,
-      instagram_handle: "new.shop"
+      instagram_handle: "new.shop",
     )
   end
 
@@ -133,11 +123,7 @@ RSpec.describe DiscourseDirectory::AdminController do
   it "refuses to remove taxonomy that is still assigned" do
     sign_in(admin)
     neighborhood = DiscourseDirectory::Neighborhood.create!(name: "Mississippi")
-    shop =
-      DiscourseDirectory::Shop.create!(
-        name: "Rose City Tattoo",
-        neighborhood: neighborhood,
-      )
+    shop = DiscourseDirectory::Shop.create!(name: "Rose City Tattoo", neighborhood: neighborhood)
 
     delete "/directory/manage/neighborhoods/#{neighborhood.id}"
 
@@ -152,12 +138,12 @@ RSpec.describe DiscourseDirectory::AdminController do
       name: "Damn Zippy",
       instagram_handle: "damn_zippy",
       instagram_profile_name: "Yam Yippy",
-      instagram_synced_at: 5.minutes.ago
+      instagram_synced_at: 5.minutes.ago,
     )
     DiscourseDirectory::Shop.create!(
       name: "Heart Eyes Tattoo",
       instagram_handle: "heart_eyes_tattoo",
-      instagram_sync_error: "Instagram throttled the request"
+      instagram_sync_error: "Instagram throttled the request",
     )
     DiscourseDirectory::Entry.create!(name: "No Instagram")
 
@@ -172,17 +158,13 @@ RSpec.describe DiscourseDirectory::AdminController do
       "Last sync failed",
       "Instagram throttled the request",
       "Instagram is not configured",
-      "Sync now"
+      "Sync now",
     )
   end
 
   it "lets staff enqueue an Instagram synchronization" do
     sign_in(admin)
-    entry =
-      DiscourseDirectory::Entry.create!(
-        name: "Damn Zippy",
-        instagram_handle: "damn_zippy"
-      )
+    entry = DiscourseDirectory::Entry.create!(name: "Damn Zippy", instagram_handle: "damn_zippy")
 
     Sidekiq::Testing.fake! do
       Jobs.run_later!
@@ -196,7 +178,7 @@ RSpec.describe DiscourseDirectory::AdminController do
       expect(jobs.length).to eq(1)
       expect(jobs.first.dig("args", 0)).to include(
         "record_type" => entry.class.name,
-        "record_id" => entry.id
+        "record_id" => entry.id,
       )
     end
   end
@@ -229,11 +211,7 @@ RSpec.describe DiscourseDirectory::AdminController do
 
   it "rejects non-staff Instagram synchronization requests" do
     sign_in(user)
-    entry =
-      DiscourseDirectory::Entry.create!(
-        name: "Damn Zippy",
-        instagram_handle: "damn_zippy"
-      )
+    entry = DiscourseDirectory::Entry.create!(name: "Damn Zippy", instagram_handle: "damn_zippy")
 
     post "/directory/manage/people/#{entry.id}/sync-instagram"
 

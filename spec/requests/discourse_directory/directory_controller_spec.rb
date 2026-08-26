@@ -4,16 +4,10 @@ RSpec.describe DiscourseDirectory::DirectoryController do
   fab!(:admin)
   fab!(:image_upload)
 
-  let!(:mississippi) do
-    DiscourseDirectory::Neighborhood.create!(name: "Mississippi")
-  end
+  let!(:mississippi) { DiscourseDirectory::Neighborhood.create!(name: "Mississippi") }
   let!(:sellwood) { DiscourseDirectory::Neighborhood.create!(name: "Sellwood") }
-  let!(:fine_line) do
-    DiscourseDirectory::Specialization.create!(name: "Fine line")
-  end
-  let!(:traditional) do
-    DiscourseDirectory::Specialization.create!(name: "Traditional")
-  end
+  let!(:fine_line) { DiscourseDirectory::Specialization.create!(name: "Fine line") }
+  let!(:traditional) { DiscourseDirectory::Specialization.create!(name: "Traditional") }
   let!(:shop) do
     DiscourseDirectory::Shop.create!(
       name: "Rose City Tattoo",
@@ -22,7 +16,7 @@ RSpec.describe DiscourseDirectory::DirectoryController do
       instagram_handle: "rose.city.tattoo",
       website_url: "https://rosecity.example.com",
       instagram_image_upload: image_upload,
-      neighborhood: mississippi
+      neighborhood: mississippi,
     )
   end
   let!(:person) do
@@ -33,7 +27,7 @@ RSpec.describe DiscourseDirectory::DirectoryController do
       booking_url: "https://booking.example.com/river-stone",
       image_upload:,
       shops: [shop],
-      specializations: [fine_line]
+      specializations: [fine_line],
     )
   end
   let!(:other_person) do
@@ -41,7 +35,7 @@ RSpec.describe DiscourseDirectory::DirectoryController do
       name: "Sam North",
       bio_raw: "Traditional tattooing.",
       neighborhood: sellwood,
-      specializations: [traditional]
+      specializations: [traditional],
     )
   end
 
@@ -67,10 +61,7 @@ RSpec.describe DiscourseDirectory::DirectoryController do
     get "/directory"
 
     expect(response.status).to eq(200)
-    expect(response.body).to include(
-      "Request a correction or removal",
-      "/directory/removal"
-    )
+    expect(response.body).to include("Request a correction or removal", "/directory/removal")
 
     get "/directory/removal"
 
@@ -78,7 +69,7 @@ RSpec.describe DiscourseDirectory::DirectoryController do
     expect(response.body).to include(
       "Request a listing correction or removal",
       "mailto:directory@example.com",
-      "What happens next"
+      "What happens next",
     )
   end
 
@@ -88,10 +79,7 @@ RSpec.describe DiscourseDirectory::DirectoryController do
     get "/directory/removal"
 
     expect(response.status).to eq(200)
-    expect(response.body).to include(
-      "Use the contact information on",
-      %(href="/about")
-    )
+    expect(response.body).to include("Use the contact information on", %(href="/about"))
     expect(response.body).not_to include("mailto:")
   end
 
@@ -139,25 +127,21 @@ RSpec.describe DiscourseDirectory::DirectoryController do
     expect(person_data).to include(
       "@context" => "https://schema.org",
       "@type" => "Person",
-      "@id" =>
-        "#{Discourse.base_url}/directory/people/#{person.id}/#{person.slug}#person",
+      "@id" => "#{Discourse.base_url}/directory/people/#{person.id}/#{person.slug}#person",
       "name" => person.name,
       "knowsAbout" => [fine_line.name],
       "sameAs" => ["https://instagram.com/river.stone"],
-      "image" => GlobalPath.full_cdn_url(image_upload.url)
+      "image" => GlobalPath.full_cdn_url(image_upload.url),
     )
     expect(person_data.fetch("areaServed")).to eq(
-      [{ "@type" => "Place", "name" => mississippi.name }]
+      [{ "@type" => "Place", "name" => mississippi.name }],
     )
     expect(person_data.fetch("worksFor").first).to include(
       "@type" => "LocalBusiness",
-      "@id" =>
-        "#{Discourse.base_url}/directory/shops/#{shop.id}/#{shop.slug}#business",
-      "name" => shop.name
+      "@id" => "#{Discourse.base_url}/directory/shops/#{shop.id}/#{shop.slug}#business",
+      "name" => shop.name,
     )
-    expect(person_data.dig("potentialAction", "target")).to eq(
-      person.booking_url
-    )
+    expect(person_data.dig("potentialAction", "target")).to eq(person.booking_url)
 
     get "/directory/shops/#{shop.id}/#{shop.slug}"
 
@@ -169,26 +153,21 @@ RSpec.describe DiscourseDirectory::DirectoryController do
     expect(shop_data).to include(
       "@context" => "https://schema.org",
       "@type" => "LocalBusiness",
-      "@id" =>
-        "#{Discourse.base_url}/directory/shops/#{shop.id}/#{shop.slug}#business",
+      "@id" => "#{Discourse.base_url}/directory/shops/#{shop.id}/#{shop.slug}#business",
       "name" => shop.name,
-      "sameAs" => [
-        shop.website_url,
-        "https://instagram.com/#{shop.instagram_handle}"
-      ],
+      "sameAs" => [shop.website_url, "https://instagram.com/#{shop.instagram_handle}"],
       "image" => GlobalPath.full_cdn_url(image_upload.url),
-      "knowsAbout" => [fine_line.name]
+      "knowsAbout" => [fine_line.name],
     )
     expect(shop_data.fetch("address")).to eq(
       "@type" => "PostalAddress",
       "streetAddress" => shop.address,
-      "addressLocality" => mississippi.name
+      "addressLocality" => mississippi.name,
     )
     expect(shop_data.fetch("employee").first).to include(
       "@type" => "Person",
-      "@id" =>
-        "#{Discourse.base_url}/directory/people/#{person.id}/#{person.slug}#person",
-      "name" => person.name
+      "@id" => "#{Discourse.base_url}/directory/people/#{person.id}/#{person.slug}#person",
+      "name" => person.name,
     )
   end
 
@@ -205,33 +184,24 @@ RSpec.describe DiscourseDirectory::DirectoryController do
 
   it "does not expose inactive relationships in structured data" do
     inactive_shop =
-      DiscourseDirectory::Shop.create!(
-        name: "Closed Shop",
-        active: false,
-        entries: [person]
-      )
+      DiscourseDirectory::Shop.create!(name: "Closed Shop", active: false, entries: [person])
     inactive_person =
-      DiscourseDirectory::Entry.create!(
-        name: "Former Artist",
-        active: false,
-        shops: [shop]
-      )
+      DiscourseDirectory::Entry.create!(name: "Former Artist", active: false, shops: [shop])
 
     get "/directory/people/#{person.id}/#{person.slug}"
-    expect(
-      json_ld.fetch("worksFor").map { |business| business["name"] }
-    ).not_to include(inactive_shop.name)
+    expect(json_ld.fetch("worksFor").map { |business| business["name"] }).not_to include(
+      inactive_shop.name,
+    )
 
     get "/directory/shops/#{shop.id}/#{shop.slug}"
-    expect(
-      json_ld.fetch("employee").map { |employee| employee["name"] }
-    ).not_to include(inactive_person.name)
+    expect(json_ld.fetch("employee").map { |employee| employee["name"] }).not_to include(
+      inactive_person.name,
+    )
   end
 
   it "publishes active directory records in its sitemap" do
     SiteSetting.enable_sitemap = true
-    inactive_person =
-      DiscourseDirectory::Entry.create!(name: "Hidden Person", active: false)
+    inactive_person = DiscourseDirectory::Entry.create!(name: "Hidden Person", active: false)
 
     get "/directory/sitemap.xml"
 
@@ -243,7 +213,7 @@ RSpec.describe DiscourseDirectory::DirectoryController do
       "#{Discourse.base_url}/directory",
       "#{Discourse.base_url}/directory/people/#{person.id}/#{person.slug}",
       "#{Discourse.base_url}/directory/shops/#{shop.id}/#{shop.slug}",
-      GlobalPath.full_cdn_url(image_upload.url)
+      GlobalPath.full_cdn_url(image_upload.url),
     )
     expect(response.body).not_to include(inactive_person.slug)
   end
@@ -255,9 +225,7 @@ RSpec.describe DiscourseDirectory::DirectoryController do
 
     get "/robots.txt"
 
-    expect(response.body).to include(
-      "Sitemap: #{Discourse.base_url}/directory/sitemap.xml"
-    )
+    expect(response.body).to include("Sitemap: #{Discourse.base_url}/directory/sitemap.xml")
   end
 
   it "can redirect the site homepage to the directory" do
@@ -269,11 +237,6 @@ RSpec.describe DiscourseDirectory::DirectoryController do
   end
 
   def json_ld
-    JSON.parse(
-      Nokogiri
-        .HTML5(response.body)
-        .at_css('script[type="application/ld+json"]')
-        .text
-    )
+    JSON.parse(Nokogiri.HTML5(response.body).at_css('script[type="application/ld+json"]').text)
   end
 end

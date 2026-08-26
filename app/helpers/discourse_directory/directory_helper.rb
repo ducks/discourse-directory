@@ -24,7 +24,7 @@ module DiscourseDirectory
         kind: @kind,
         specialization: params[:specialization].presence,
         neighborhood: params[:neighborhood].presence,
-        q: params[:q].presence
+        q: params[:q].presence,
       }.compact.merge(overrides).compact
     end
 
@@ -48,22 +48,16 @@ module DiscourseDirectory
     end
 
     def directory_json_ld(record, kind)
-      canonical_url =
-        Discourse.base_url_no_prefix + directory_record_path(record, kind)
+      canonical_url = Discourse.base_url_no_prefix + directory_record_path(record, kind)
       data = {
         "@context" => "https://schema.org",
         "@type" => kind == "people" ? "Person" : "LocalBusiness",
         "@id" => "#{canonical_url}##{kind == "people" ? "person" : "business"}",
         "name" => record.name,
-        "url" => canonical_url
+        "url" => canonical_url,
       }
-      data["description"] = directory_excerpt(
-        record,
-        300
-      ) if record.bio_cooked.present?
-      data["image"] = directory_image_url(record) if directory_image_url(
-        record
-      ).present?
+      data["description"] = directory_excerpt(record, 300) if record.bio_cooked.present?
+      data["image"] = directory_image_url(record) if directory_image_url(record).present?
 
       if kind == "people"
         add_person_json_ld(data, record)
@@ -80,24 +74,17 @@ module DiscourseDirectory
       if record.instagram_handle.present?
         data["sameAs"] = ["https://instagram.com/#{record.instagram_handle}"]
       end
-      data["knowsAbout"] = record.specializations.map(
-        &:name
-      ) if record.specializations.present?
+      data["knowsAbout"] = record.specializations.map(&:name) if record.specializations.present?
       add_areas_served(data, record.all_neighborhoods)
 
       shops = record.shops.active.ordered
       if shops.present?
-        data["worksFor"] = shops.map do |shop|
-          directory_json_ld_reference(shop, "shops")
-        end
+        data["worksFor"] = shops.map { |shop| directory_json_ld_reference(shop, "shops") }
       end
 
       return if record.booking_url.blank?
 
-      data["potentialAction"] = {
-        "@type" => "ReserveAction",
-        "target" => record.booking_url
-      }
+      data["potentialAction"] = { "@type" => "ReserveAction", "target" => record.booking_url }
     end
 
     def add_shop_json_ld(data, record)
@@ -111,18 +98,15 @@ module DiscourseDirectory
         data["address"] = {
           "@type" => "PostalAddress",
           "streetAddress" => record.address.presence,
-          "addressLocality" => record.neighborhood&.name
+          "addressLocality" => record.neighborhood&.name,
         }.compact
       end
 
       add_areas_served(data, [record.neighborhood].compact)
       entries = record.entries.active.ordered
       if entries.present?
-        data["employee"] = entries.map do |entry|
-          directory_json_ld_reference(entry, "people")
-        end
-        specializations =
-          entries.flat_map(&:specializations).map(&:name).uniq.sort
+        data["employee"] = entries.map { |entry| directory_json_ld_reference(entry, "people") }
+        specializations = entries.flat_map(&:specializations).map(&:name).uniq.sort
         data["knowsAbout"] = specializations if specializations.present?
       end
     end
@@ -131,9 +115,7 @@ module DiscourseDirectory
       names = neighborhoods.map(&:name).uniq
       return if names.empty?
 
-      data["areaServed"] = names.map do |name|
-        { "@type" => "Place", "name" => name }
-      end
+      data["areaServed"] = names.map { |name| { "@type" => "Place", "name" => name } }
     end
 
     def directory_json_ld_reference(record, kind)
@@ -142,7 +124,7 @@ module DiscourseDirectory
         "@type" => kind == "people" ? "Person" : "LocalBusiness",
         "@id" => "#{url}##{kind == "people" ? "person" : "business"}",
         "name" => record.name,
-        "url" => url
+        "url" => url,
       }
     end
   end

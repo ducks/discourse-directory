@@ -12,12 +12,7 @@ module DiscourseDirectory
 
     validates :name, presence: true, length: { maximum: 200 }
     validates :address, length: { maximum: 500 }
-    validates :website_url,
-              length: {
-                maximum: 2_000
-              },
-              url: true,
-              allow_blank: true
+    validates :website_url, length: { maximum: 2_000 }, url: true, allow_blank: true
 
     before_save :cook_bio, if: :will_save_change_to_bio_raw?
 
@@ -35,3 +30,37 @@ module DiscourseDirectory
     end
   end
 end
+
+# == Schema Information
+#
+# Table name: discourse_directory_shops
+#
+#  id                        :bigint           not null, primary key
+#  active                    :boolean          default(TRUE), not null
+#  address                   :string           default(""), not null
+#  bio_cooked                :text             default(""), not null
+#  bio_raw                   :text             default(""), not null
+#  instagram_bio             :text             default(""), not null
+#  instagram_handle          :string           default(""), not null
+#  instagram_profile_name    :string           default(""), not null
+#  instagram_sync_error      :text             default(""), not null
+#  instagram_synced_at       :datetime
+#  name                      :string           not null
+#  sort_order                :integer          default(0), not null
+#  website_url               :string           default(""), not null
+#  created_at                :datetime         not null
+#  updated_at                :datetime         not null
+#  instagram_image_upload_id :bigint
+#  neighborhood_id           :bigint
+#
+# Indexes
+#
+#  idx_on_active_sort_order_name_6c5391f6e2                      (active,sort_order,name)
+#  index_discourse_directory_shops_on_instagram_image_upload_id  (instagram_image_upload_id)
+#  index_discourse_directory_shops_on_neighborhood_id            (neighborhood_id)
+#
+# Foreign Keys
+#
+#  directory_shops_instagram_upload_fk  (instagram_image_upload_id => uploads.id) ON DELETE => nullify
+#  directory_shops_neighborhood_fk      (neighborhood_id => discourse_directory_neighborhoods.id) ON DELETE => nullify
+#

@@ -3,11 +3,7 @@
 class AddInstagramSyncToDiscourseDirectory < ActiveRecord::Migration[8.0]
   def change
     add_instagram_sync_columns(:discourse_directory_entries)
-    add_column :discourse_directory_shops,
-               :instagram_handle,
-               :string,
-               null: false,
-               default: ""
+    add_column :discourse_directory_shops, :instagram_handle, :string, null: false, default: ""
     add_instagram_sync_columns(:discourse_directory_shops)
   end
 

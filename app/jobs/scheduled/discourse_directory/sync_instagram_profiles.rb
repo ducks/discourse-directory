@@ -10,16 +10,15 @@ module Jobs
         return if !SiteSetting.discourse_directory_instagram_sync_enabled
 
         records =
-          [
-            ::DiscourseDirectory::Entry,
-            ::DiscourseDirectory::Shop
-          ].flat_map { |model| model.where.not(instagram_handle: "").to_a }
+          [::DiscourseDirectory::Entry, ::DiscourseDirectory::Shop].flat_map do |model|
+            model.where.not(instagram_handle: "").to_a
+          end
         records.each_with_index do |record, index|
           Jobs.enqueue_in(
             index * 10.seconds,
             ::Jobs::DiscourseDirectory::SyncInstagramProfile,
             record_type: record.class.name,
-            record_id: record.id
+            record_id: record.id,
           )
         end
       end

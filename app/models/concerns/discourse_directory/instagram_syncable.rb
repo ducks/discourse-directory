@@ -8,17 +8,10 @@ module DiscourseDirectory
       belongs_to :instagram_image_upload, class_name: "Upload", optional: true
       has_many :upload_references, as: :target, dependent: :destroy
 
-      validates :instagram_handle,
-                length: {
-                  maximum: 100
-                },
-                format: {
-                  with: /\A[a-zA-Z0-9._]*\z/
-                }
+      validates :instagram_handle, length: { maximum: 100 }, format: { with: /\A[a-zA-Z0-9._]*\z/ }
 
       before_validation :normalize_instagram_handle
-      after_save :update_directory_upload_references,
-                 if: :directory_upload_ids_changed?
+      after_save :update_directory_upload_references, if: :directory_upload_ids_changed?
     end
 
     def display_image_upload
@@ -40,10 +33,7 @@ module DiscourseDirectory
     end
 
     def update_directory_upload_references
-      UploadReference.ensure_exist!(
-        upload_ids: directory_upload_ids,
-        target: self
-      )
+      UploadReference.ensure_exist!(upload_ids: directory_upload_ids, target: self)
       upload_references.where.not(upload_id: directory_upload_ids).destroy_all
     end
   end

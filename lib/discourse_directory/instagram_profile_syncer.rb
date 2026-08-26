@@ -19,17 +19,14 @@ module DiscourseDirectory
         instagram_bio: profile.bio.to_s,
         instagram_image_upload: upload,
         instagram_synced_at: Time.zone.now,
-        instagram_sync_error: ""
+        instagram_sync_error: "",
       )
       true
     rescue => error
-      @record.update_column(
-        :instagram_sync_error,
-        error.message.truncate(2_000)
-      )
+      @record.update_column(:instagram_sync_error, error.message.truncate(2_000))
       Rails.logger.warn(
         "Discourse Directory Instagram sync failed for #{@record.class.name} " \
-          "##{@record.id}: #{error.message}"
+          "##{@record.id}: #{error.message}",
       )
       false
     end
