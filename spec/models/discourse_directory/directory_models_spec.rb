@@ -3,7 +3,7 @@
 RSpec.describe DiscourseDirectory::Entry do
   fab!(:image_upload)
 
-  it "stores people, shops, specialisations, and their many-to-many relationships" do
+  it "stores people, shops, specializations, and their many-to-many relationships" do
     neighborhood = DiscourseDirectory::Neighborhood.create!(name: "Mississippi")
     specialization =
       DiscourseDirectory::Specialization.create!(name: "Fine line")

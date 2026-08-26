@@ -3,7 +3,7 @@
 A public directory for one local trade in one city. Each installation is the
 scope: tattooers in Portland, plumbers in Chicago, or any other local trade.
 Anonymous visitors can browse people and shops, search, filter by
-specialisation or neighborhood, and follow the many-to-many relationships
+specialization or neighborhood, and follow the many-to-many relationships
 between people and the shops where they work.
 
 Directory records are plugin-owned data, not Discourse users, topics, or tags.
@@ -32,7 +32,7 @@ current Discourse plugin API rather than maintaining separate release branches.
 1. Enable `discourse directory enabled` and set the directory title,
    description, and singular/plural labels for the listed trade.
 2. Sign in as staff and visit `/directory/manage`.
-3. Add neighborhoods and specialisations, then create shops and people.
+3. Add neighborhoods and specializations, then create shops and people.
 4. Visit `/directory` to see the anonymous public directory.
 
 The plugin adds a Directory link to Discourse's community navigation. Enable
@@ -45,7 +45,7 @@ at `/directory/sitemap.xml`. The plugin advertises that sitemap in the default
 is intentionally omitted. Sites with a manually overridden `robots.txt` must
 add the directory sitemap URL themselves.
 
-A person may belong to several shops and have several specialisations. Their
+A person may belong to several shops and have several specializations. Their
 neighborhoods are derived from those shops. A direct neighborhood can also be
 set for someone who works independently.
 
