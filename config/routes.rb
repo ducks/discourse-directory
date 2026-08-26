@@ -30,6 +30,4 @@ DiscourseDirectory::Engine.routes.draw do
   delete "manage/specializations/:id" => "admin#destroy_specialization"
 end
 
-Discourse::Application.routes.append do
-  mount ::DiscourseDirectory::Engine, at: "/directory"
-end
+Discourse::Application.routes.draw { mount ::DiscourseDirectory::Engine, at: "/directory" }

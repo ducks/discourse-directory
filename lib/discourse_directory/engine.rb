@@ -3,8 +3,7 @@
 module DiscourseDirectory
   class HomepageConstraint
     def self.matches?(_request)
-      SiteSetting.discourse_directory_enabled &&
-        SiteSetting.discourse_directory_as_homepage
+      SiteSetting.discourse_directory_enabled && SiteSetting.discourse_directory_as_homepage
     end
   end
 

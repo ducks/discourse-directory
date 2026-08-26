@@ -13,9 +13,7 @@ RSpec.describe DiscourseDirectory::InstagramClient do
 
     expect(profile.name).to eq("Heart Eyes Tattoo")
     expect(profile.bio).to eq("Tattoo shop\nPortland ❤️")
-    expect(profile.image_url).to eq(
-      "https://cdn.example.com/profile.jpg?x=1%26y=2"
-    )
+    expect(profile.image_url).to eq("https://cdn.example.com/profile.jpg?x=1%26y=2")
   end
 
   it "rejects a response for a different profile" do
@@ -23,7 +21,7 @@ RSpec.describe DiscourseDirectory::InstagramClient do
 
     expect { client.profile("heart_eyes_tattoo") }.to raise_error(
       RuntimeError,
-      /requested public profile/
+      /requested public profile/,
     )
   end
 end

@@ -21,7 +21,7 @@ module DiscourseDirectory
           specialization: params[:specialization],
           neighborhood: params[:neighborhood],
           query: params[:q],
-          page: params[:page]
+          page: params[:page],
         )
       @records = @query.records
       @specializations = @query.specializations
@@ -34,12 +34,7 @@ module DiscourseDirectory
       @record =
         Entry
           .active
-          .includes(
-            :image_upload,
-            :neighborhood,
-            :specializations,
-            shops: :neighborhood
-          )
+          .includes(:image_upload, :neighborhood, :specializations, shops: :neighborhood)
           .find_by(id: params[:id])
       raise Discourse::NotFound if @record.blank?
 
@@ -71,7 +66,7 @@ module DiscourseDirectory
       @shops = Shop.active.ordered
       @last_modified_at = [
         Entry.active.maximum(:updated_at),
-        Shop.active.maximum(:updated_at)
+        Shop.active.maximum(:updated_at),
       ].compact.max
       expires_in 1.hour, public: true
       render layout: false, content_type: "text/xml; charset=UTF-8"

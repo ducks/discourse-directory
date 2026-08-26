@@ -30,24 +30,23 @@ specializations =
     [name, upsert(DiscourseDirectory::Specialization, name)]
   end
 
-shops = {
-  "Heart Eyes Tattoo" => {
-    neighborhood: neighborhoods.fetch("Foster-Powell"),
-    address: "5280 SE Foster Rd, Portland, OR 97206",
-    bio_raw: "A welcoming neighborhood tattoo studio in Southeast Portland.",
-    instagram_handle: "heart_eyes_tattoo",
-    active: true,
-  },
-  "Rose City Tattoo" => {
-    neighborhood: neighborhoods.fetch("Alberta Arts District"),
-    address: "2200 NE Alberta St, Portland, OR 97211",
-    bio_raw: "Custom tattooing in the heart of the Alberta Arts District.",
-    website_url: "https://example.com/rose-city-tattoo",
-    active: true,
-  },
-}.to_h do |name, attributes|
-  [name, upsert(DiscourseDirectory::Shop, name, attributes)]
-end
+shops =
+  {
+    "Heart Eyes Tattoo" => {
+      neighborhood: neighborhoods.fetch("Foster-Powell"),
+      address: "5280 SE Foster Rd, Portland, OR 97206",
+      bio_raw: "A welcoming neighborhood tattoo studio in Southeast Portland.",
+      instagram_handle: "heart_eyes_tattoo",
+      active: true,
+    },
+    "Rose City Tattoo" => {
+      neighborhood: neighborhoods.fetch("Alberta Arts District"),
+      address: "2200 NE Alberta St, Portland, OR 97211",
+      bio_raw: "Custom tattooing in the heart of the Alberta Arts District.",
+      website_url: "https://example.com/rose-city-tattoo",
+      active: true,
+    },
+  }.to_h { |name, attributes| [name, upsert(DiscourseDirectory::Shop, name, attributes)] }
 
 people = {
   "Dani Flores" => {

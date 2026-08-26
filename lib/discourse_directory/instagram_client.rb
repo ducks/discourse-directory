@@ -17,7 +17,7 @@ module DiscourseDirectory
       Profile.new(
         name: json_string(html, "full_name"),
         bio: json_string(html, "biography"),
-        image_url: json_string(html, "profile_pic_url")
+        image_url: json_string(html, "profile_pic_url"),
       )
     end
 
@@ -31,8 +31,8 @@ module DiscourseDirectory
           tmp_file_name: "instagram-#{handle}",
           follow_redirect: true,
           extra_headers: {
-            "User-Agent" => USER_AGENT
-          }
+            "User-Agent" => USER_AGENT,
+          },
         )
       raise "Instagram profile image could not be downloaded" if tempfile.nil?
 
@@ -41,7 +41,7 @@ module DiscourseDirectory
           tempfile,
           "#{handle}.jpg",
           type: "discourse_directory",
-          origin: profile.image_url
+          origin: profile.image_url,
         ).create_for(Discourse.system_user.id)
       if !upload.persisted?
         raise "Instagram profile image could not be saved: #{upload.errors.full_messages.to_sentence}"
@@ -61,18 +61,14 @@ module DiscourseDirectory
           "https://www.instagram.com/#{handle}/",
           max_redirects: 5,
           headers: {
-            "User-Agent" => USER_AGENT
-          }
+            "User-Agent" => USER_AGENT,
+          },
         )
       destination.get do |response, chunk, uri|
-        if uri.blank? || !response.is_a?(Net::HTTPSuccess)
-          raise "Instagram profile request failed"
-        end
+        raise "Instagram profile request failed" if uri.blank? || !response.is_a?(Net::HTTPSuccess)
 
         html << chunk
-        if html.bytesize > MAX_PROFILE_SIZE
-          raise "Instagram profile response was too large"
-        end
+        raise "Instagram profile response was too large" if html.bytesize > MAX_PROFILE_SIZE
       end
       raise "Instagram profile response was empty" if html.blank?
 

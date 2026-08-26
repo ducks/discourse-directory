@@ -131,8 +131,7 @@ module DiscourseDirectory
             @entry.specialization_ids
           end
         )
-      @selected_shop_ids =
-        params.key?(:shop_ids) ? selected_ids(:shop_ids, Shop) : @entry.shop_ids
+      @selected_shop_ids = params.key?(:shop_ids) ? selected_ids(:shop_ids, Shop) : @entry.shop_ids
       @custom_body_class = "discourse-directory discourse-directory--manage"
     end
 
@@ -156,12 +155,10 @@ module DiscourseDirectory
           :booking_url,
           :neighborhood_id,
           :sort_order,
-          :active
+          :active,
         )
         .tap do |attributes|
-          attributes[:neighborhood_id] = nil if attributes[
-            :neighborhood_id
-          ].blank?
+          attributes[:neighborhood_id] = nil if attributes[:neighborhood_id].blank?
         end
     end
 
@@ -176,12 +173,10 @@ module DiscourseDirectory
           :website_url,
           :neighborhood_id,
           :sort_order,
-          :active
+          :active,
         )
         .tap do |attributes|
-          attributes[:neighborhood_id] = nil if attributes[
-            :neighborhood_id
-          ].blank?
+          attributes[:neighborhood_id] = nil if attributes[:neighborhood_id].blank?
         end
     end
 
@@ -189,8 +184,7 @@ module DiscourseDirectory
       Entry.transaction do
         assign_entry_image
         @entry.save!
-        @entry.specialization_ids =
-          selected_ids(:specialization_ids, Specialization)
+        @entry.specialization_ids = selected_ids(:specialization_ids, Specialization)
         @entry.shop_ids = selected_ids(:shop_ids, Shop)
       end
       redirect_to manage_path, status: :see_other
@@ -209,10 +203,7 @@ module DiscourseDirectory
       return if file.blank?
 
       if !FileHelper.is_supported_image?(file.original_filename)
-        @entry.errors.add(
-          :image_upload,
-          I18n.t("discourse_directory.image_must_be_image")
-        )
+        @entry.errors.add(:image_upload, I18n.t("discourse_directory.image_must_be_image"))
         raise ActiveRecord::RecordInvalid.new(@entry)
       end
 
@@ -220,12 +211,10 @@ module DiscourseDirectory
         UploadCreator.new(
           file.tempfile,
           file.original_filename,
-          type: "discourse_directory"
+          type: "discourse_directory",
         ).create_for(current_user.id)
       if upload.errors.present?
-        upload.errors.full_messages.each do |message|
-          @entry.errors.add(:image_upload, message)
-        end
+        upload.errors.full_messages.each { |message| @entry.errors.add(:image_upload, message) }
         raise ActiveRecord::RecordInvalid.new(@entry)
       end
 
@@ -249,9 +238,7 @@ module DiscourseDirectory
       if record.save
         redirect_to manage_path, status: :see_other
       else
-        redirect_to manage_path,
-                    alert: record.errors.full_messages.to_sentence,
-                    status: :see_other
+        redirect_to manage_path, alert: record.errors.full_messages.to_sentence, status: :see_other
       end
     end
 
@@ -259,25 +246,21 @@ module DiscourseDirectory
       if record.destroy
         redirect_to manage_path, status: :see_other
       else
-        redirect_to manage_path,
-                    alert: record.errors.full_messages.to_sentence,
-                    status: :see_other
+        redirect_to manage_path, alert: record.errors.full_messages.to_sentence, status: :see_other
       end
     end
 
     def enqueue_instagram_sync(record)
       if !SiteSetting.discourse_directory_instagram_sync_enabled
         redirect_to manage_path,
-                    alert:
-                      I18n.t("discourse_directory.instagram_sync_disabled"),
+                    alert: I18n.t("discourse_directory.instagram_sync_disabled"),
                     status: :see_other
         return
       end
 
       if record.instagram_handle.blank?
         redirect_to manage_path,
-                    alert:
-                      I18n.t("discourse_directory.instagram_not_configured"),
+                    alert: I18n.t("discourse_directory.instagram_not_configured"),
                     status: :see_other
         return
       end
@@ -285,7 +268,7 @@ module DiscourseDirectory
       Jobs.enqueue(
         ::Jobs::DiscourseDirectory::SyncInstagramProfile,
         record_type: record.class.name,
-        record_id: record.id
+        record_id: record.id,
       )
       redirect_to manage_path,
                   notice: I18n.t("discourse_directory.instagram_sync_queued"),

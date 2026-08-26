@@ -5,20 +5,19 @@ RSpec.describe DiscourseDirectory::Entry do
 
   it "stores people, shops, specializations, and their many-to-many relationships" do
     neighborhood = DiscourseDirectory::Neighborhood.create!(name: "Mississippi")
-    specialization =
-      DiscourseDirectory::Specialization.create!(name: "Fine line")
+    specialization = DiscourseDirectory::Specialization.create!(name: "Fine line")
     shop =
       DiscourseDirectory::Shop.create!(
         name: "Rose City Tattoo",
         neighborhood:,
-        bio_raw: "A **welcoming** studio."
+        bio_raw: "A **welcoming** studio.",
       )
     entry =
       DiscourseDirectory::Entry.create!(
         name: "River Stone",
         bio_raw: "Botanical **tattooing**.",
         shops: [shop],
-        specializations: [specialization]
+        specializations: [specialization],
       )
 
     expect(entry.shops).to contain_exactly(shop)
@@ -33,13 +32,13 @@ RSpec.describe DiscourseDirectory::Entry do
       DiscourseDirectory::Entry.new(
         name: "River Stone",
         instagram_handle: " @river.stone ",
-        booking_url: "javascript:alert(1)"
+        booking_url: "javascript:alert(1)",
       )
     shop =
       DiscourseDirectory::Shop.new(
         name: "Rose City Tattoo",
         instagram_handle: " @rose.city ",
-        website_url: "javascript:alert(1)"
+        website_url: "javascript:alert(1)",
       )
 
     expect(entry).not_to be_valid
@@ -52,26 +51,20 @@ RSpec.describe DiscourseDirectory::Entry do
 
   it "generates stable taxonomy slugs without prefixes" do
     neighborhood = DiscourseDirectory::Neighborhood.create!(name: "Mississippi")
-    specialization =
-      DiscourseDirectory::Specialization.create!(name: "Fine Line")
+    specialization = DiscourseDirectory::Specialization.create!(name: "Fine Line")
 
     expect(neighborhood.slug).to eq("mississippi")
     expect(specialization.slug).to eq("fine-line")
   end
 
   it "keeps its image alive through a Discourse upload reference" do
-    entry =
-      DiscourseDirectory::Entry.create!(name: "River Stone", image_upload:)
+    entry = DiscourseDirectory::Entry.create!(name: "River Stone", image_upload:)
 
     expect(entry.image_upload).to eq(image_upload)
-    expect(UploadReference.exists?(upload: image_upload, target: entry)).to eq(
-      true
-    )
+    expect(UploadReference.exists?(upload: image_upload, target: entry)).to eq(true)
 
     entry.update!(image_upload: nil)
-    expect(UploadReference.exists?(upload: image_upload, target: entry)).to eq(
-      false
-    )
+    expect(UploadReference.exists?(upload: image_upload, target: entry)).to eq(false)
   end
 
   it "registers directory images as public on a login-required site" do
@@ -79,12 +72,7 @@ RSpec.describe DiscourseDirectory::Entry do
     SiteSetting.stubs(:login_required?).returns(true)
     SiteSetting.stubs(:secure_uploads_pm_only?).returns(false)
 
-    security =
-      UploadSecurity.new(
-        Upload.new,
-        type: "discourse_directory",
-        creating: true
-      )
+    security = UploadSecurity.new(Upload.new, type: "discourse_directory", creating: true)
 
     expect(security.should_be_secure?).to eq(false)
   end
