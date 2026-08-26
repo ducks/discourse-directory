@@ -103,7 +103,7 @@ RSpec.describe DiscourseDirectory::DirectoryController do
     expect(response.body).not_to include(person.name)
   end
 
-  it "filters people by specialisation" do
+  it "filters people by specialization" do
     get "/directory", params: { specialization: fine_line.slug }
 
     expect(response.body).to include(person.name)
