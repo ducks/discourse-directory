@@ -80,7 +80,7 @@
   width: 100%;
 }
 
-.directory-editor input,
+.directory-editor input:not([type="checkbox"]),
 .directory-editor select,
 .directory-editor textarea,
 .directory-inline-form input {
@@ -352,10 +352,15 @@
   gap: 0.5rem 1rem;
 }
 
-.directory-editor__checks label {
+.directory-editor__checks label,
+.directory-editor label.directory-editor__checkbox {
   display: flex;
   align-items: center;
   gap: 0.4rem;
+}
+
+.directory-editor > .btn[type="submit"] {
+  justify-self: start;
 }
 
 .directory-editor__actions {
