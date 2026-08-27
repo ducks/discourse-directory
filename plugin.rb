@@ -18,13 +18,6 @@ end
 require_relative "lib/discourse_directory/engine"
 
 after_initialize do
-  require_relative "app/models/concerns/discourse_directory/instagram_syncable"
-  require_relative "app/models/discourse_directory/neighborhood"
-  require_relative "app/models/discourse_directory/specialization"
-  require_relative "app/models/discourse_directory/entry"
-  require_relative "app/models/discourse_directory/shop"
-  require_relative "app/models/discourse_directory/entry_shop"
-  require_relative "app/models/discourse_directory/entry_specialization"
   require_relative "lib/discourse_directory/directory_query"
   require_relative "lib/discourse_directory/instagram_client"
   require_relative "lib/discourse_directory/instagram_profile_syncer"
