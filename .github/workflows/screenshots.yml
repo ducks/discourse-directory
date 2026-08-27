@@ -1,16 +1,6 @@
 name: Screenshots
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "app/**"
-      - "assets/**"
-      - "config/screenshots.yml"
-      - "plugin.rb"
-      - "spec/screenshot_seed.rb"
-      - ".github/workflows/screenshots.yml"
   workflow_dispatch:
 
 permissions:
