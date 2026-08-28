@@ -21,6 +21,10 @@ module DiscourseDirectory
       scope.ordered.offset(page * PAGE_SIZE).limit(PAGE_SIZE)
     end
 
+    def map_records
+      filtered_scope.distinct.ordered
+    end
+
     def specializations
       return Specialization.none if kind == "shops"
 

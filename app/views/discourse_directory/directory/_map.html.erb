@@ -1,0 +1,16 @@
+<% content_for :no_ember_head do %>
+  <link rel="stylesheet" href="<%= Discourse.base_path %>/plugins/discourse-directory/leaflet/leaflet.css">
+  <script defer src="<%= Discourse.base_path %>/plugins/discourse-directory/leaflet/leaflet.js" nonce="<%= csp_nonce_placeholder %>"></script>
+  <script defer src="<%= Discourse.base_path %>/plugins/discourse-directory/javascripts/directory-map.js" nonce="<%= csp_nonce_placeholder %>"></script>
+<% end %>
+
+<section class="directory-map <%= "directory-map--toggleable" if local_assigns[:toggleable] %>"
+         data-directory-map
+         data-tile-url="<%= SiteSetting.discourse_directory_map_tile_url %>"
+         data-attribution="<%= SiteSetting.discourse_directory_map_attribution %>"
+         <% if local_assigns[:toggleable] %>hidden<% end %>>
+  <div class="directory-map__canvas"
+       role="region"
+       aria-label="<%= t("discourse_directory.map") %>"></div>
+  <script type="application/json" class="directory-map__data"><%= json_escape(pins.to_json).html_safe %></script>
+</section>

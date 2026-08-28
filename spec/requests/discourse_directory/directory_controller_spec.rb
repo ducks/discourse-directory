@@ -17,6 +17,8 @@ RSpec.describe DiscourseDirectory::DirectoryController do
       website_url: "https://rosecity.example.com",
       instagram_image_upload: image_upload,
       neighborhood: mississippi,
+      latitude: 45.5512,
+      longitude: -122.6755,
     )
   end
   let!(:person) do
@@ -87,15 +89,35 @@ RSpec.describe DiscourseDirectory::DirectoryController do
     get "/directory", params: { kind: "shops" }
 
     expect(response.status).to eq(200)
-    expect(response.body).to include(shop.name)
-    expect(response.body).not_to include(person.name)
+    grid = Nokogiri.HTML5(response.body).at_css(".directory-grid").text
+    expect(grid).to include(shop.name)
+    expect(grid).not_to include(person.name)
   end
 
   it "filters people by specialization" do
+    other_shop =
+      DiscourseDirectory::Shop.create!(
+        name: "Sellwood Tattoo",
+        neighborhood: sellwood,
+        latitude: 45.46,
+        longitude: -122.65,
+        entries: [other_person],
+      )
+
     get "/directory", params: { specialization: fine_line.slug }
 
     expect(response.body).to include(person.name)
     expect(response.body).not_to include(other_person.name)
+    expect(map_pins.flat_map { |pin| pin.fetch("entries") }.pluck("label")).to contain_exactly(
+      person.name,
+    )
+    expect(map_pins.pluck("label")).not_to include(other_shop.name)
+
+    get "/directory", params: { neighborhood: sellwood.slug }
+    expect(map_pins.pluck("label")).to contain_exactly(other_shop.name)
+
+    get "/directory", params: { kind: "shops", q: "Rose City" }
+    expect(map_pins.pluck("label")).to contain_exactly(shop.name)
   end
 
   it "filters people by either their shop or direct neighborhood" do
@@ -123,6 +145,13 @@ RSpec.describe DiscourseDirectory::DirectoryController do
     expect(response.body).to include(shop.name)
     expect(response.body).to include(%(class="directory-record__image"))
     expect(response.body).to include(image_upload.url)
+    expect(map_pins).to contain_exactly(
+      include(
+        "label" => shop.name,
+        "latitude" => shop.latitude.to_f,
+        "longitude" => shop.longitude.to_f,
+      ),
+    )
     person_data = json_ld
     expect(person_data).to include(
       "@context" => "https://schema.org",
@@ -149,6 +178,9 @@ RSpec.describe DiscourseDirectory::DirectoryController do
     expect(response.body).to include(person.name)
     expect(response.body).to include(%(class="directory-record__image"))
     expect(response.body).to include("instagram.com/rose.city.tattoo")
+    expect(map_pins).to contain_exactly(
+      include("label" => shop.name, "entries" => [include("label" => person.name)]),
+    )
     shop_data = json_ld
     expect(shop_data).to include(
       "@context" => "https://schema.org",
@@ -238,5 +270,9 @@ RSpec.describe DiscourseDirectory::DirectoryController do
 
   def json_ld
     JSON.parse(Nokogiri.HTML5(response.body).at_css('script[type="application/ld+json"]').text)
+  end
+
+  def map_pins
+    JSON.parse(Nokogiri.HTML5(response.body).at_css(".directory-map__data").text)
   end
 end

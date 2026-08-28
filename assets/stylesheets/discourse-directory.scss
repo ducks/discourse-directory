@@ -103,6 +103,38 @@
   margin-top: 2rem;
 }
 
+.directory-view-toggle {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 2rem;
+}
+
+.directory-map {
+  margin-top: 1.25rem;
+  overflow: hidden;
+  background: var(--secondary);
+  border: 1px solid var(--primary-low);
+  border-radius: var(--d-border-radius-large);
+}
+
+.directory-map__canvas {
+  width: 100%;
+  height: clamp(24rem, 65vh, 48rem);
+}
+
+.directory-record .directory-map__canvas {
+  height: clamp(20rem, 45vh, 34rem);
+}
+
+.directory-map .leaflet-popup-content {
+  color: #222;
+  line-height: 1.5;
+}
+
+.directory-map .leaflet-popup-content > div + div {
+  margin-top: 0.35rem;
+}
+
 .directory-results__count {
   color: var(--primary-medium);
 }
