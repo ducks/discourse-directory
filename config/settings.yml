@@ -17,3 +17,7 @@ plugins:
     client: true
   discourse_directory_as_homepage:
     default: false
+  discourse_directory_map_tile_url:
+    default: "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+  discourse_directory_map_attribution:
+    default: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'

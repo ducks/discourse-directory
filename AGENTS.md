@@ -33,6 +33,11 @@ An entry's visible neighborhoods are the union of its direct neighborhood and th
 neighborhoods of its active shops. This supports independent workers and people working at
 several shops.
 
+Map locations belong to shops. Addresses are geocoded asynchronously and the resulting
+coordinates are persisted; public requests must not call the geocoder. The public map groups
+matching people under shop pins, and person pages inherit the locations of their active shops.
+The main map must apply the same search and taxonomy filters as the grid.
+
 The public pages are server-rendered ERB using Discourse's `no_ember` layout. The small Ember
 surface is the initializer that adds the Directory link to the community sidebar. Styling
 should use built-in Discourse CSS variables and components where practical.
@@ -90,6 +95,8 @@ expand the sync to scrape or store posts.
 - `discourse_directory_as_homepage`: redirects `/` to `/directory` while leaving normal forum
   routes available.
 - `discourse_directory_instagram_sync_enabled`: controls scheduled and manual Instagram sync.
+- `discourse_directory_map_tile_url`: Leaflet tile URL template.
+- `discourse_directory_map_attribution`: attribution rendered on every map.
 
 ## Installation and use
 
@@ -193,4 +200,3 @@ separate screenshot workflow is manual-only.
   screenshot seed data belongs in `spec/screenshot_seed.rb`.
 - Treat Instagram data as an optional cache. Hand-curated directory data must remain the source
   of truth.
-

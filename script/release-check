@@ -22,6 +22,7 @@ LOAD_PLUGINS=1 bin/rspec plugins/discourse-directory/spec/
 echo "Linting discourse-directory JavaScript..."
 pnpm eslint --config eslint.config.mjs \
   plugins/discourse-directory/assets/javascripts \
+  plugins/discourse-directory/public/javascripts \
   plugins/discourse-directory/test/javascripts
 
 echo "Release checks passed."

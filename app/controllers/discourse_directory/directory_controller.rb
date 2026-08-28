@@ -24,6 +24,7 @@ module DiscourseDirectory
           page: params[:page],
         )
       @records = @query.records
+      @map_pins = MapPins.for(records: @query.map_records, kind: @kind)
       @specializations = @query.specializations
       @neighborhoods = @query.neighborhoods
       @custom_body_class = "discourse-directory"
@@ -38,6 +39,7 @@ module DiscourseDirectory
           .find_by(id: params[:id])
       raise Discourse::NotFound if @record.blank?
 
+      @map_pins = MapPins.for(records: [@record], kind: @kind)
       @custom_body_class = "discourse-directory discourse-directory--record"
       render :show
     end
@@ -51,6 +53,7 @@ module DiscourseDirectory
           .find_by(id: params[:id])
       raise Discourse::NotFound if @record.blank?
 
+      @map_pins = MapPins.for(records: [@record], kind: @kind)
       @custom_body_class = "discourse-directory discourse-directory--record"
       render :show
     end

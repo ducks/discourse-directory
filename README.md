@@ -49,6 +49,23 @@ A person may belong to several shops and have several specializations. Their
 neighborhoods are derived from those shops. A direct neighborhood can also be
 set for someone who works independently.
 
+## Maps
+
+Shop addresses are geocoded after staff save them. The resulting coordinates
+are stored with the shop, so public page views never call the geocoding service.
+The daily geocoding job retries active shops that have an address but no
+coordinates.
+
+The directory has a list/map toggle. Search, neighborhood, specialization, and
+people/shop filters apply to both views. The map places one marker per shop and
+groups the matching people working there in its popup. Shop pages show their
+location, while person pages show every located shop where that person works.
+
+Maps use the bundled Leaflet library. The tile URL and attribution can be
+changed with `discourse_directory_map_tile_url` and
+`discourse_directory_map_attribution`; deployments are responsible for
+following their chosen tile provider's usage policy.
+
 ## Instagram sync
 
 People and shops with an Instagram handle are refreshed once per day when
@@ -89,6 +106,7 @@ repository mounted at `plugins/discourse-directory`:
 LOAD_PLUGINS=1 bin/rspec plugins/discourse-directory/spec/
 pnpm eslint --config eslint.config.mjs \
   plugins/discourse-directory/assets/javascripts \
+  plugins/discourse-directory/public/javascripts \
   plugins/discourse-directory/test/javascripts
 ```
 

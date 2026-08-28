@@ -76,4 +76,18 @@ RSpec.describe DiscourseDirectory::Entry do
 
     expect(security.should_be_secure?).to eq(false)
   end
+
+  it "clears stale shop coordinates when its address changes" do
+    shop =
+      DiscourseDirectory::Shop.create!(
+        name: "Heart Eyes",
+        address: "1 Main St",
+        latitude: 45.5,
+        longitude: -122.6,
+      )
+
+    shop.update!(address: "2 Main St")
+
+    expect(shop).to have_attributes(latitude: nil, longitude: nil)
+  end
 end

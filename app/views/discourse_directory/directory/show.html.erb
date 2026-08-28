@@ -51,6 +51,10 @@
     <% if @kind == "shops" && @record.address.present? %><p class="directory-record__address"><%= @record.address %></p><% end %>
   </article>
 
+  <% if @map_pins.present? %>
+    <%= render partial: "map", locals: { pins: @map_pins } %>
+  <% end %>
+
   <section class="directory-affiliations">
     <h2><%= t(@kind == "people" ? "discourse_directory.works_at" : "discourse_directory.works_here") %></h2>
     <% related_records = @kind == "people" ? @record.shops.active.ordered : @record.entries.active.ordered %>

@@ -13,8 +13,22 @@ module DiscourseDirectory
     validates :name, presence: true, length: { maximum: 200 }
     validates :address, length: { maximum: 500 }
     validates :website_url, length: { maximum: 2_000 }, url: true, allow_blank: true
+    validates :latitude,
+              numericality: {
+                greater_than_or_equal_to: -90,
+                less_than_or_equal_to: 90,
+              },
+              allow_nil: true
+    validates :longitude,
+              numericality: {
+                greater_than_or_equal_to: -180,
+                less_than_or_equal_to: 180,
+              },
+              allow_nil: true
 
     before_save :cook_bio, if: :will_save_change_to_bio_raw?
+    before_update :clear_stale_coordinates, if: :will_save_change_to_address?
+    after_commit :enqueue_geocoding, if: :saved_change_to_address?
 
     scope :active, -> { where(active: true) }
     scope :ordered, -> { order(:sort_order, :name, :id) }
@@ -23,7 +37,22 @@ module DiscourseDirectory
       Slug.for(name)
     end
 
+    def located?
+      latitude.present? && longitude.present?
+    end
+
     private
+
+    def clear_stale_coordinates
+      self.latitude = nil
+      self.longitude = nil
+    end
+
+    def enqueue_geocoding
+      return if address.blank?
+
+      Jobs.enqueue(::Jobs::DiscourseDirectory::GeocodeShop, shop_id: id, address: address)
+    end
 
     def cook_bio
       self.bio_cooked = PrettyText.cook(bio_raw)
@@ -45,6 +74,8 @@ end
 #  instagram_profile_name    :string           default(""), not null
 #  instagram_sync_error      :text             default(""), not null
 #  instagram_synced_at       :datetime
+#  latitude                  :decimal(10, 7)
+#  longitude                 :decimal(10, 7)
 #  name                      :string           not null
 #  sort_order                :integer          default(0), not null
 #  website_url               :string           default(""), not null
