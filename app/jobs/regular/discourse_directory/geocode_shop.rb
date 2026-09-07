@@ -13,7 +13,11 @@ module Jobs
         coordinates = ::DiscourseDirectory::Geocoder.new.coordinates(address)
         return if coordinates.nil?
 
-        shop.update!(latitude: coordinates.latitude, longitude: coordinates.longitude)
+        shop.with_lock do
+          return if shop.address != address
+
+          shop.update!(latitude: coordinates.latitude, longitude: coordinates.longitude)
+        end
       end
     end
   end

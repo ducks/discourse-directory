@@ -27,6 +27,30 @@ RSpec.describe Jobs::DiscourseDirectory::GeocodeShop do
 
     expect(shop.reload.latitude).to be_nil
   end
+
+  it "does not overwrite newer coordinates when the address changes during geocoding" do
+    shop = DiscourseDirectory::Shop.create!(name: "Heart Eyes", address: "Old address")
+    old_coordinates =
+      DiscourseDirectory::Geocoder::Coordinates.new(latitude: 45.482, longitude: -122.608)
+    DiscourseDirectory::Geocoder
+      .any_instance
+      .stubs(:coordinates)
+      .with do |address|
+        updated_shop = DiscourseDirectory::Shop.find(shop.id)
+        updated_shop.update!(address: "New address")
+        updated_shop.update!(latitude: 45.6, longitude: -122.7)
+        address == "Old address"
+      end
+      .returns(old_coordinates)
+
+    described_class.new.execute(shop_id: shop.id, address: "Old address")
+
+    expect(shop.reload).to have_attributes(
+      address: "New address",
+      latitude: 45.6,
+      longitude: -122.7,
+    )
+  end
 end
 
 RSpec.describe Jobs::DiscourseDirectory::GeocodeShops do
