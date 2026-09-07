@@ -21,6 +21,10 @@
   <% end %>
 
   <% if @shop.persisted? %>
+    <section class="directory-geocoding-status">
+      <h2><%= t("discourse_directory.geocoding.title") %></h2>
+      <p><%= directory_geocoding_status(@shop) %></p>
+    </section>
     <a class="btn btn-danger directory-delete-form" href="<%= directory_manage_path %>/shops/<%= @shop.id %>/delete"><%= t("discourse_directory.delete") %></a>
   <% end %>
 </main>

@@ -68,35 +68,5 @@
     element.directoryMap = map;
   }
 
-  function setupToggle(mapElement) {
-    const toggle = document.querySelector("[data-directory-view-toggle]");
-    const list = document.querySelector("[data-directory-list]");
-    if (!toggle || !list) {
-      initializeMap(mapElement);
-      return;
-    }
-
-    toggle.addEventListener("click", (event) => {
-      const button = event.target.closest("[data-directory-view]");
-      if (!button) {
-        return;
-      }
-
-      const showMap = button.dataset.directoryView === "map";
-      list.hidden = showMap;
-      mapElement.hidden = !showMap;
-      toggle.querySelectorAll("[data-directory-view]").forEach((candidate) => {
-        const active = candidate === button;
-        candidate.classList.toggle("btn-primary", active);
-        candidate.setAttribute("aria-pressed", active.toString());
-      });
-
-      if (showMap) {
-        initializeMap(mapElement);
-        mapElement.directoryMap.invalidateSize();
-      }
-    });
-  }
-
-  document.querySelectorAll("[data-directory-map]").forEach(setupToggle);
+  document.querySelectorAll("[data-directory-map]").forEach(initializeMap);
 })();

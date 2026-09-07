@@ -22,6 +22,7 @@ module DiscourseDirectory
     def directory_filter_params(overrides = {})
       {
         kind: @kind,
+        view: @view,
         specialization: params[:specialization].presence,
         neighborhood: params[:neighborhood].presence,
         q: params[:q].presence,
@@ -30,6 +31,21 @@ module DiscourseDirectory
 
     def directory_excerpt(record, length = 180)
       PrettyText.excerpt(record.bio_cooked.to_s, length)
+    end
+
+    def directory_geocoding_status(shop)
+      status =
+        if shop.geocoding_error.present?
+          shop.geocoding_error == "not_found" ? "not_found" : "failed"
+        elsif shop.located?
+          "located"
+        elsif shop.address.blank?
+          "no_address"
+        else
+          "pending"
+        end
+
+      t("discourse_directory.geocoding.#{status}")
     end
 
     def directory_entry_label

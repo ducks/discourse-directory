@@ -56,10 +56,17 @@ are stored with the shop, so public page views never call the geocoding service.
 The daily geocoding job retries active shops that have an address but no
 coordinates.
 
-The directory has a list/map toggle. Search, neighborhood, specialization, and
-people/shop filters apply to both views. The map places one marker per shop and
+The directory has list and map views. The selected view stays in the URL when
+searching, filtering, switching between people and shops, or clearing filters.
+Map records and assets load only when opening the map view or a record page;
+list requests only load the current page of results. The map places one marker per shop and
 groups the matching people working there in its popup. Shop pages show their
 location, while person pages show every located shop where that person works.
+
+Staff can see each shop's map status on the management dashboard and shop edit
+page. Failed lookups and unmatched addresses are recorded without applying stale
+results after an address changes. Correcting an address clears the old status and
+queues a new lookup; active shops without coordinates are also retried daily.
 
 Maps use the bundled Leaflet library. The tile URL and attribution can be
 changed with `discourse_directory_map_tile_url` and

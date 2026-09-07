@@ -15,6 +15,7 @@ module DiscourseDirectory
 
     def index
       @kind = params[:kind] == "shops" ? "shops" : "people"
+      @view = params[:view] == "map" ? "map" : "list"
       @query =
         DirectoryQuery.new(
           kind: @kind,
@@ -23,8 +24,11 @@ module DiscourseDirectory
           query: params[:q],
           page: params[:page],
         )
-      @records = @query.records
-      @map_pins = MapPins.for(records: @query.map_records, kind: @kind)
+      if @view == "map"
+        @map_pins = MapPins.for(records: @query.map_records, kind: @kind)
+      else
+        @records = @query.records
+      end
       @specializations = @query.specializations
       @neighborhoods = @query.neighborhoods
       @custom_body_class = "discourse-directory"
