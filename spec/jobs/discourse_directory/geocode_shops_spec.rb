@@ -4,7 +4,12 @@ RSpec.describe Jobs::DiscourseDirectory::GeocodeShop do
   before { SiteSetting.discourse_directory_enabled = true }
 
   it "stores coordinates when the queued address is still current" do
-    shop = DiscourseDirectory::Shop.create!(name: "Heart Eyes", address: "5280 SE Foster Rd")
+    shop =
+      DiscourseDirectory::Shop.create!(
+        name: "Heart Eyes",
+        address: "5280 SE Foster Rd",
+        geocoding_error: "failed",
+      )
     coordinates =
       DiscourseDirectory::Geocoder::Coordinates.new(latitude: 45.482, longitude: -122.608)
     DiscourseDirectory::Geocoder
@@ -15,7 +20,58 @@ RSpec.describe Jobs::DiscourseDirectory::GeocodeShop do
 
     described_class.new.execute(shop_id: shop.id, address: shop.address)
 
-    expect(shop.reload).to have_attributes(latitude: 45.482, longitude: -122.608)
+    expect(shop.reload).to have_attributes(
+      latitude: 45.482,
+      longitude: -122.608,
+      geocoding_error: "",
+    )
+  end
+
+  it "records an unmatched address" do
+    shop = DiscourseDirectory::Shop.create!(name: "Heart Eyes", address: "Unknown address")
+    DiscourseDirectory::Geocoder.any_instance.stubs(:coordinates).returns(nil)
+
+    described_class.new.execute(shop_id: shop.id, address: shop.address)
+
+    expect(shop.reload).to have_attributes(
+      geocoding_error: "not_found",
+      latitude: nil,
+      longitude: nil,
+    )
+  end
+
+  it "records service failures and raises so the job can retry" do
+    shop = DiscourseDirectory::Shop.create!(name: "Heart Eyes", address: "5280 SE Foster Rd")
+    DiscourseDirectory::Geocoder
+      .any_instance
+      .stubs(:coordinates)
+      .raises(StandardError, "Service unavailable")
+
+    expect { described_class.new.execute(shop_id: shop.id, address: shop.address) }.to raise_error(
+      StandardError,
+      "Service unavailable",
+    )
+
+    expect(shop.reload.geocoding_error).to eq("failed")
+  end
+
+  it "does not record an old failure after the address changes during geocoding" do
+    shop = DiscourseDirectory::Shop.create!(name: "Heart Eyes", address: "Old address")
+    DiscourseDirectory::Geocoder
+      .any_instance
+      .stubs(:coordinates)
+      .with do |address|
+        DiscourseDirectory::Shop.find(shop.id).update!(address: "New address")
+        address == "Old address"
+      end
+      .raises(StandardError, "Service unavailable")
+
+    expect { described_class.new.execute(shop_id: shop.id, address: "Old address") }.to raise_error(
+      StandardError,
+      "Service unavailable",
+    )
+
+    expect(shop.reload.geocoding_error).to eq("")
   end
 
   it "does not apply stale coordinates after an address changes" do

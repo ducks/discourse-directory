@@ -46,6 +46,7 @@ module DiscourseDirectory
     def clear_stale_coordinates
       self.latitude = nil
       self.longitude = nil
+      self.geocoding_error = ""
     end
 
     def enqueue_geocoding
@@ -69,6 +70,7 @@ end
 #  address                   :string           default(""), not null
 #  bio_cooked                :text             default(""), not null
 #  bio_raw                   :text             default(""), not null
+#  geocoding_error           :string           default(""), not null
 #  instagram_bio             :text             default(""), not null
 #  instagram_handle          :string           default(""), not null
 #  instagram_profile_name    :string           default(""), not null

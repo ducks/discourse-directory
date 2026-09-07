@@ -82,6 +82,35 @@ RSpec.describe DiscourseDirectory::AdminController do
     expect(entry.reload.image_upload).to be_nil
   end
 
+  it "shows map status on the staff dashboard and shop edit page" do
+    sign_in(admin)
+    shop =
+      DiscourseDirectory::Shop.create!(
+        name: "Missing shop",
+        address: "Unknown address",
+        geocoding_error: "not_found",
+      )
+
+    get "/directory/manage"
+    expect(response.body).to include("Address not found.")
+
+    get "/directory/manage/shops/#{shop.id}/edit"
+    expect(response.body).to include("Address not found.")
+
+    post "/directory/manage/shops/#{shop.id}", params: { shop: { address: "New address" } }
+    expect(shop.reload.geocoding_error).to eq("")
+    get "/directory/manage/shops/#{shop.id}/edit"
+    expect(response.body).to include("Waiting for an address lookup.")
+
+    shop.update!(geocoding_error: "failed")
+    get "/directory/manage/shops/#{shop.id}/edit"
+    expect(response.body).to include("Address lookup failed.")
+
+    shop.update!(geocoding_error: "", latitude: 45.5, longitude: -122.6)
+    get "/directory/manage/shops/#{shop.id}/edit"
+    expect(response.body).to include("Located on map")
+  end
+
   it "lets staff update a shop" do
     sign_in(admin)
     shop = DiscourseDirectory::Shop.create!(name: "Old Name")

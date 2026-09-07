@@ -43,7 +43,10 @@
         <tbody>
           <% @shops.each do |shop| %>
             <tr>
-              <td><%= shop.name %></td>
+              <td>
+                <%= shop.name %>
+                <p class="directory-geocoding-status"><%= directory_geocoding_status(shop) %></p>
+              </td>
               <td><%= shop.neighborhood&.name %></td>
               <td><%= render partial: "instagram_sync", locals: { record: shop, kind: "shops" } %></td>
               <td><%= shop.active? ? t("discourse_directory.active") : t("discourse_directory.inactive") %></td>

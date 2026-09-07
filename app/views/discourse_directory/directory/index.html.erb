@@ -27,6 +27,7 @@
 
   <form class="directory-filters form-vertical" method="get" action="<%= directory_root_path %>">
     <input type="hidden" name="kind" value="<%= @kind %>">
+    <input type="hidden" name="view" value="<%= @view %>">
     <div class="control-group directory-filters__field">
       <label class="control-label" for="directory-search"><%= t("discourse_directory.search") %></label>
       <div class="controls">
@@ -69,46 +70,50 @@
     <div class="controls directory-filters__actions">
       <button class="btn btn-primary" type="submit"><%= t("discourse_directory.filter") %></button>
       <% if params[:q].present? || params[:specialization].present? || params[:neighborhood].present? %>
-        <a class="btn btn-flat" href="<%= directory_root_path(kind: @kind) %>"><%= t("discourse_directory.clear_filters") %></a>
+        <a class="btn btn-flat" href="<%= directory_root_path(kind: @kind, view: @view) %>"><%= t("discourse_directory.clear_filters") %></a>
       <% end %>
     </div>
   </form>
 
-  <% if @map_pins.present? %>
-    <div class="directory-view-toggle" data-directory-view-toggle>
-      <button class="btn btn-primary" type="button" data-directory-view="list" aria-pressed="true"><%= t("discourse_directory.list") %></button>
-      <button class="btn" type="button" data-directory-view="map" aria-pressed="false"><%= t("discourse_directory.map") %></button>
-    </div>
-  <% end %>
-
-  <div data-directory-list>
-    <section class="directory-results">
-      <p class="directory-results__count"><%= t("discourse_directory.results", count: @query.total_count) %></p>
-      <% if @records.present? %>
-        <div class="directory-grid">
-          <% @records.each do |record| %>
-            <%= render partial: "card", locals: { record:, kind: @kind } %>
-          <% end %>
-        </div>
-      <% else %>
-        <p class="directory-empty"><%= t("discourse_directory.empty") %></p>
-      <% end %>
-    </section>
-
-    <% if @query.previous_page? || @query.next_page? %>
-      <nav class="directory-pagination" aria-label="<%= t("discourse_directory.pagination") %>">
-        <% if @query.previous_page? %>
-          <a href="<%= directory_root_path(directory_filter_params(page: @query.page - 1)) %>"><%= t("discourse_directory.previous_page") %></a>
-        <% end %>
-        <% if @query.next_page? %>
-          <a href="<%= directory_root_path(directory_filter_params(page: @query.page + 1)) %>"><%= t("discourse_directory.next_page") %></a>
-        <% end %>
-      </nav>
+  <nav class="directory-view-toggle" aria-label="<%= t("discourse_directory.view") %>">
+    <% %w[list map].each do |view| %>
+      <a class="btn <%= "btn-primary" if @view == view %>"
+         data-directory-view="<%= view %>"
+         <% if @view == view %>aria-current="page"<% end %>
+         href="<%= directory_root_path(directory_filter_params(view: view)) %>"><%= t("discourse_directory.#{view}") %></a>
     <% end %>
-  </div>
+  </nav>
 
-  <% if @map_pins.present? %>
-    <%= render partial: "map", locals: { pins: @map_pins, toggleable: true } %>
+  <% if @view == "list" %>
+    <div data-directory-list>
+      <section class="directory-results">
+        <p class="directory-results__count"><%= t("discourse_directory.results", count: @query.total_count) %></p>
+        <% if @records.present? %>
+          <div class="directory-grid">
+            <% @records.each do |record| %>
+              <%= render partial: "card", locals: { record:, kind: @kind } %>
+            <% end %>
+          </div>
+        <% else %>
+          <p class="directory-empty"><%= t("discourse_directory.empty") %></p>
+        <% end %>
+      </section>
+
+      <% if @query.previous_page? || @query.next_page? %>
+        <nav class="directory-pagination" aria-label="<%= t("discourse_directory.pagination") %>">
+          <% if @query.previous_page? %>
+            <a href="<%= directory_root_path(directory_filter_params(page: @query.page - 1)) %>"><%= t("discourse_directory.previous_page") %></a>
+          <% end %>
+          <% if @query.next_page? %>
+            <a href="<%= directory_root_path(directory_filter_params(page: @query.page + 1)) %>"><%= t("discourse_directory.next_page") %></a>
+          <% end %>
+        </nav>
+      <% end %>
+    </div>
+  <% elsif @map_pins.present? %>
+    <%= render partial: "map", locals: { pins: @map_pins } %>
+  <% else %>
+    <p class="directory-empty"><%= t("discourse_directory.map_empty") %></p>
   <% end %>
 
   <%= render "footer" %>

@@ -104,7 +104,7 @@ RSpec.describe DiscourseDirectory::DirectoryController do
         entries: [other_person],
       )
 
-    get "/directory", params: { specialization: fine_line.slug }
+    get "/directory", params: { specialization: fine_line.slug, view: "map" }
 
     expect(response.body).to include(person.name)
     expect(response.body).not_to include(other_person.name)
@@ -113,11 +113,110 @@ RSpec.describe DiscourseDirectory::DirectoryController do
     )
     expect(map_pins.pluck("label")).not_to include(other_shop.name)
 
-    get "/directory", params: { neighborhood: sellwood.slug }
+    get "/directory", params: { neighborhood: sellwood.slug, view: "map" }
     expect(map_pins.pluck("label")).to contain_exactly(other_shop.name)
 
-    get "/directory", params: { kind: "shops", q: "Rose City" }
+    get "/directory", params: { kind: "shops", q: "Rose City", view: "map" }
     expect(map_pins.pluck("label")).to contain_exactly(shop.name)
+  end
+
+  it "keeps list requests paginated without building map data" do
+    25.times { |index| DiscourseDirectory::Entry.create!(name: "Person #{index}", shops: [shop]) }
+    DiscourseDirectory::DirectoryQuery.any_instance.expects(:map_records).never
+
+    get "/directory"
+
+    document = Nokogiri.HTML5(response.body)
+    expect(document.css(".directory-grid > *").size).to eq(24)
+    expect(document.at_css("[data-directory-view='map']")["href"]).to include("view=map")
+    expect(document.at_css(".directory-map__data")).to be_nil
+    expect(response.body).not_to include("leaflet.js", "directory-map.js")
+
+    get document.at_css(".directory-pagination a")["href"]
+    expect(Nokogiri.HTML5(response.body).css(".directory-grid > *").size).to eq(3)
+  end
+
+  it "includes matches beyond the first page on maps and excludes inactive records" do
+    25.times { |index| DiscourseDirectory::Entry.create!(name: "Person #{index}", shops: [shop]) }
+    DiscourseDirectory::Entry.create!(name: "Hidden person", shops: [shop], active: false)
+    DiscourseDirectory::Shop.create!(
+      name: "Hidden shop",
+      entries: [person],
+      latitude: 45.5,
+      longitude: -122.6,
+      active: false,
+    )
+
+    get "/directory", params: { view: "map", page: 99 }
+
+    expect(map_pins.size).to eq(1)
+    expect(map_pins.first.fetch("entries").size).to eq(26)
+    expect(map_pins.first.fetch("entries").pluck("label")).not_to include("Hidden person")
+    expect(Nokogiri.HTML5(response.body).at_css(".directory-pagination")).to be_nil
+  end
+
+  it "preserves map view and filters in navigation and search forms" do
+    SiteSetting.login_required = true
+    get "/directory",
+        params: {
+          view: "map",
+          q: "River",
+          specialization: fine_line.slug,
+          neighborhood: mississippi.slug,
+        }
+
+    expect(response.status).to eq(200)
+    document = Nokogiri.HTML5(response.body)
+    expect(document.at_css("input[name='view']")["value"]).to eq("map")
+    expect(document.at_css("[data-directory-view='map']")["aria-current"]).to eq("page")
+    shops_url = document.css(".directory-kind-nav a").last["href"]
+    expect(Rack::Utils.parse_query(URI(shops_url).query)).to eq(
+      "kind" => "shops",
+      "view" => "map",
+      "q" => "River",
+      "neighborhood" => mississippi.slug,
+    )
+    clear_url = document.at_css(".directory-filters__actions a")["href"]
+    expect(Rack::Utils.parse_query(URI(clear_url).query)).to eq("kind" => "people", "view" => "map")
+
+    get document.at_css("[data-directory-view='list']")["href"]
+    expect(Nokogiri.HTML5(response.body).css(".directory-grid > *").size).to eq(1)
+    expect(response.body).to include(person.name)
+  end
+
+  it "keeps map mode for empty results and lets visitors switch back to the list" do
+    get "/directory", params: { view: "map", neighborhood: sellwood.slug }
+
+    document = Nokogiri.HTML5(response.body)
+    expect(document.at_css(".directory-empty").text).to include("No mapped locations")
+    expect(document.at_css("input[name='view']")["value"]).to eq("map")
+    expect(document.at_css(".directory-map__data")).to be_nil
+    get document.at_css("[data-directory-view='list']")["href"]
+    expect(response.body).to include(other_person.name)
+  end
+
+  it "defaults unknown views to the list" do
+    get "/directory", params: { view: "unknown" }
+
+    document = Nokogiri.HTML5(response.body)
+    expect(document.at_css("[data-directory-view='list']")["aria-current"]).to eq("page")
+    expect(document.at_css(".directory-grid")).to be_present
+  end
+
+  it "includes the forum base path in map navigation and pin URLs" do
+    Discourse.stubs(:base_path).returns("/community")
+
+    get "/directory", params: { view: "map" }
+
+    document = Nokogiri.HTML5(response.body)
+    expect(document.at_css(".directory-filters")["action"]).to eq("/community/directory")
+    expect(document.at_css("[data-directory-view='list']")["href"]).to start_with(
+      "/community/directory?",
+    )
+    expect(map_pins.first.fetch("url")).to start_with("/community/directory/shops/")
+    expect(map_pins.first.fetch("entries").first.fetch("url")).to start_with(
+      "/community/directory/people/",
+    )
   end
 
   it "filters people by either their shop or direct neighborhood" do
