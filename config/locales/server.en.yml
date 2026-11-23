@@ -15,6 +15,8 @@ en:
     discourse_directory_map_tile_url: "URL template for directory map tiles. Keep the {z}, {x}, and {y} placeholders required by Leaflet."
     discourse_directory_map_attribution: "Attribution displayed on directory maps. This may contain links."
   discourse_directory:
+    staff_navigation: "Directory staff navigation"
+    site_admin: "Admin"
     active: "Active"
     add: "Add"
     add_person: "Add %{label}"
