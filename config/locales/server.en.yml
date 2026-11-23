@@ -39,6 +39,8 @@ en:
     edit_shop: "Edit shop"
     empty: "No directory entries match these filters."
     filter: "Filter"
+    filters: "Refine your search"
+    view_profile: "View profile"
     inactive: "Inactive"
     instagram: "Instagram"
     instagram_handle: "Instagram handle"

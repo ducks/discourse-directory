@@ -33,6 +33,12 @@ module DiscourseDirectory
       PrettyText.excerpt(record.bio_cooked.to_s, length)
     end
 
+    def directory_person_initials(name)
+      words = name.split
+      words = [words.first, words.last] if words.size > 1
+      words.map { |word| word.first.upcase }.join
+    end
+
     def directory_geocoding_status(shop)
       status =
         if shop.geocoding_error.present?
