@@ -4,19 +4,22 @@
       <img class="directory-card__image" src="<%= directory_image_url(record) %>" alt="<%= record.name %>" loading="lazy">
     <% else %>
       <div class="directory-card__placeholder" aria-hidden="true">
-        <%= record.name.first.upcase %>
+        <%= kind == "people" ? directory_person_initials(record.name) : record.name.first.upcase %>
       </div>
     <% end %>
 
     <div class="directory-card__body">
-      <p class="directory-card__kind">
-        <%= kind == "people" ? directory_entry_label : t("discourse_directory.shop") %>
-      </p>
+      <% if kind == "shops" %>
+        <p class="directory-card__kind"><%= t("discourse_directory.shop") %></p>
+      <% end %>
       <h2 class="directory-card__title"><%= record.name %></h2>
+      <% neighborhoods = kind == "people" ? record.all_neighborhoods.map(&:name) : [record.neighborhood&.name].compact %>
+      <% if neighborhoods.present? %>
+        <p class="directory-card__location"><%= neighborhoods.join(" · ") %></p>
+      <% end %>
       <p class="directory-card__excerpt"><%= directory_excerpt(record) %></p>
 
       <% labels = kind == "people" ? record.specializations.map(&:name) : [] %>
-      <% labels += kind == "people" ? record.all_neighborhoods.map(&:name) : [record.neighborhood&.name].compact %>
       <% if labels.present? %>
         <ul class="directory-tags">
           <% labels.each do |label| %>
@@ -24,6 +27,7 @@
           <% end %>
         </ul>
       <% end %>
+      <span class="directory-card__more"><%= t("discourse_directory.view_profile") %> <span aria-hidden="true">↗</span></span>
     </div>
   </a>
 </article>

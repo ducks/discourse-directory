@@ -6,7 +6,6 @@
 
 <main class="directory">
   <header class="directory-hero">
-    <p class="directory-hero__eyebrow"><%= SiteSetting.title %></p>
     <h1 class="directory-hero__title"><%= SiteSetting.discourse_directory_title %></h1>
     <p class="directory-hero__description"><%= SiteSetting.discourse_directory_description %></p>
     <% if guardian.is_staff? %>
@@ -14,107 +13,121 @@
     <% end %>
   </header>
 
-  <nav class="directory-kind-nav" aria-label="<%= t("discourse_directory.directory_sections") %>">
-    <a class="directory-kind-nav__link <%= "directory-kind-nav__link--active" if @kind == "people" %>"
-       href="<%= directory_root_path(directory_filter_params(kind: "people", specialization: nil, page: nil)) %>">
-      <%= directory_entries_label.titleize %>
-    </a>
-    <a class="directory-kind-nav__link <%= "directory-kind-nav__link--active" if @kind == "shops" %>"
-       href="<%= directory_root_path(directory_filter_params(kind: "shops", specialization: nil, page: nil)) %>">
-      <%= t("discourse_directory.shops") %>
-    </a>
-  </nav>
-
-  <form class="directory-filters form-vertical" method="get" action="<%= directory_root_path %>">
-    <input type="hidden" name="kind" value="<%= @kind %>">
-    <input type="hidden" name="view" value="<%= @view %>">
-    <div class="control-group directory-filters__field">
-      <label class="control-label" for="directory-search"><%= t("discourse_directory.search") %></label>
-      <div class="controls">
-        <input id="directory-search" type="search" name="q" value="<%= params[:q] %>">
-      </div>
-    </div>
-
-    <% if @kind == "people" && @specializations.present? %>
-      <div class="control-group directory-filters__field">
-        <label class="control-label" for="directory-specialization"><%= t("discourse_directory.specialization") %></label>
-        <div class="controls">
-          <select id="directory-specialization" class="d-select" name="specialization">
-          <option value=""><%= t("discourse_directory.all_specializations") %></option>
-          <% @specializations.each do |specialization| %>
-            <option value="<%= specialization.slug %>" <%= "selected" if params[:specialization] == specialization.slug %>>
-              <%= specialization.name %>
-            </option>
-          <% end %>
-          </select>
-        </div>
-      </div>
-    <% end %>
-
-    <% if @neighborhoods.present? %>
-      <div class="control-group directory-filters__field">
-        <label class="control-label" for="directory-neighborhood"><%= t("discourse_directory.neighborhood") %></label>
-        <div class="controls">
-          <select id="directory-neighborhood" class="d-select" name="neighborhood">
-          <option value=""><%= t("discourse_directory.all_neighborhoods") %></option>
-          <% @neighborhoods.each do |neighborhood| %>
-            <option value="<%= neighborhood.slug %>" <%= "selected" if params[:neighborhood] == neighborhood.slug %>>
-              <%= neighborhood.name %>
-            </option>
-          <% end %>
-          </select>
-        </div>
-      </div>
-    <% end %>
-
-    <div class="controls directory-filters__actions">
-      <button class="btn btn-primary" type="submit"><%= t("discourse_directory.filter") %></button>
-      <% if params[:q].present? || params[:specialization].present? || params[:neighborhood].present? %>
-        <a class="btn btn-flat" href="<%= directory_root_path(kind: @kind, view: @view) %>"><%= t("discourse_directory.clear_filters") %></a>
+  <div class="directory-toolbar">
+    <nav class="directory-kind-nav" aria-label="<%= t("discourse_directory.directory_sections") %>">
+      <a class="directory-kind-nav__link <%= "directory-kind-nav__link--active" if @kind == "people" %>"
+         href="<%= directory_root_path(directory_filter_params(kind: "people", specialization: nil, page: nil)) %>"
+         <% if @kind == "people" %>aria-current="page"<% end %>>
+        <%= directory_entries_label.titleize %>
+      </a>
+      <a class="directory-kind-nav__link <%= "directory-kind-nav__link--active" if @kind == "shops" %>"
+         href="<%= directory_root_path(directory_filter_params(kind: "shops", specialization: nil, page: nil)) %>"
+         <% if @kind == "shops" %>aria-current="page"<% end %>>
+        <%= t("discourse_directory.shops") %>
+      </a>
+    </nav>
+    <nav class="directory-view-toggle" aria-label="<%= t("discourse_directory.view") %>">
+      <% %w[list map].each do |view| %>
+        <a class="btn <%= "btn-primary" if @view == view %>"
+           data-directory-view="<%= view %>"
+           <% if @view == view %>aria-current="page"<% end %>
+           href="<%= directory_root_path(directory_filter_params(view: view)) %>"><%= t("discourse_directory.#{view}") %></a>
       <% end %>
-    </div>
-  </form>
+    </nav>
+  </div>
 
-  <nav class="directory-view-toggle" aria-label="<%= t("discourse_directory.view") %>">
-    <% %w[list map].each do |view| %>
-      <a class="btn <%= "btn-primary" if @view == view %>"
-         data-directory-view="<%= view %>"
-         <% if @view == view %>aria-current="page"<% end %>
-         href="<%= directory_root_path(directory_filter_params(view: view)) %>"><%= t("discourse_directory.#{view}") %></a>
-    <% end %>
-  </nav>
+  <div class="directory-browser">
+    <aside class="directory-filter-panel" aria-labelledby="directory-filter-title">
+      <h2 id="directory-filter-title"><%= t("discourse_directory.filters") %></h2>
 
-  <% if @view == "list" %>
-    <div data-directory-list>
-      <section class="directory-results">
-        <p class="directory-results__count"><%= t("discourse_directory.results", count: @query.total_count) %></p>
-        <% if @records.present? %>
-          <div class="directory-grid">
-            <% @records.each do |record| %>
-              <%= render partial: "card", locals: { record:, kind: @kind } %>
-            <% end %>
+      <form class="directory-filters form-vertical" method="get" action="<%= directory_root_path %>">
+        <input type="hidden" name="kind" value="<%= @kind %>">
+        <input type="hidden" name="view" value="<%= @view %>">
+        <div class="control-group directory-filters__field">
+          <label class="control-label" for="directory-search"><%= t("discourse_directory.search") %></label>
+          <div class="controls">
+            <input id="directory-search" type="search" name="q" value="<%= params[:q] %>">
           </div>
-        <% else %>
-          <p class="directory-empty"><%= t("discourse_directory.empty") %></p>
-        <% end %>
-      </section>
+        </div>
 
-      <% if @query.previous_page? || @query.next_page? %>
-        <nav class="directory-pagination" aria-label="<%= t("discourse_directory.pagination") %>">
-          <% if @query.previous_page? %>
-            <a href="<%= directory_root_path(directory_filter_params(page: @query.page - 1)) %>"><%= t("discourse_directory.previous_page") %></a>
+        <% if @kind == "people" && @specializations.present? %>
+          <div class="control-group directory-filters__field">
+            <label class="control-label" for="directory-specialization"><%= t("discourse_directory.specialization") %></label>
+            <div class="controls">
+              <select id="directory-specialization" class="d-select" name="specialization">
+              <option value=""><%= t("discourse_directory.all_specializations") %></option>
+              <% @specializations.each do |specialization| %>
+                <option value="<%= specialization.slug %>" <%= "selected" if params[:specialization] == specialization.slug %>>
+                  <%= specialization.name %>
+                </option>
+              <% end %>
+              </select>
+            </div>
+          </div>
+        <% end %>
+
+        <% if @neighborhoods.present? %>
+          <div class="control-group directory-filters__field">
+            <label class="control-label" for="directory-neighborhood"><%= t("discourse_directory.neighborhood") %></label>
+            <div class="controls">
+              <select id="directory-neighborhood" class="d-select" name="neighborhood">
+              <option value=""><%= t("discourse_directory.all_neighborhoods") %></option>
+              <% @neighborhoods.each do |neighborhood| %>
+                <option value="<%= neighborhood.slug %>" <%= "selected" if params[:neighborhood] == neighborhood.slug %>>
+                  <%= neighborhood.name %>
+                </option>
+              <% end %>
+              </select>
+            </div>
+          </div>
+        <% end %>
+
+        <div class="controls directory-filters__actions">
+          <button class="btn btn-primary" type="submit"><%= t("discourse_directory.filter") %></button>
+          <% if params[:q].present? || params[:specialization].present? || params[:neighborhood].present? %>
+            <a class="btn btn-flat" href="<%= directory_root_path(kind: @kind, view: @view) %>"><%= t("discourse_directory.clear_filters") %></a>
           <% end %>
-          <% if @query.next_page? %>
-            <a href="<%= directory_root_path(directory_filter_params(page: @query.page + 1)) %>"><%= t("discourse_directory.next_page") %></a>
+        </div>
+      </form>
+    </aside>
+    <div class="directory-content">
+      <div class="directory-results-header">
+        <h2><%= @kind == "people" ? directory_entries_label.titleize : t("discourse_directory.shops") %></h2>
+        <p class="directory-results__count"><%= t("discourse_directory.results", count: @query.total_count) %></p>
+      </div>
+
+      <% if @view == "list" %>
+        <div data-directory-list>
+          <section class="directory-results">
+            <% if @records.present? %>
+              <div class="directory-grid">
+                <% @records.each do |record| %>
+                  <%= render partial: "card", locals: { record:, kind: @kind } %>
+                <% end %>
+              </div>
+            <% else %>
+              <p class="directory-empty"><%= t("discourse_directory.empty") %></p>
+            <% end %>
+          </section>
+
+          <% if @query.previous_page? || @query.next_page? %>
+            <nav class="directory-pagination" aria-label="<%= t("discourse_directory.pagination") %>">
+              <% if @query.previous_page? %>
+                <a href="<%= directory_root_path(directory_filter_params(page: @query.page - 1)) %>"><%= t("discourse_directory.previous_page") %></a>
+              <% end %>
+              <% if @query.next_page? %>
+                <a href="<%= directory_root_path(directory_filter_params(page: @query.page + 1)) %>"><%= t("discourse_directory.next_page") %></a>
+              <% end %>
+            </nav>
           <% end %>
-        </nav>
+        </div>
+      <% elsif @map_pins.present? %>
+        <%= render partial: "map", locals: { pins: @map_pins } %>
+      <% else %>
+        <p class="directory-empty"><%= t("discourse_directory.map_empty") %></p>
       <% end %>
     </div>
-  <% elsif @map_pins.present? %>
-    <%= render partial: "map", locals: { pins: @map_pins } %>
-  <% else %>
-    <p class="directory-empty"><%= t("discourse_directory.map_empty") %></p>
-  <% end %>
+  </div>
 
   <%= render "footer" %>
 </main>
