@@ -359,12 +359,82 @@ RSpec.describe DiscourseDirectory::DirectoryController do
     expect(response.body).to include("Sitemap: #{Discourse.base_url}/directory/sitemap.xml")
   end
 
-  it "can redirect the site homepage to the directory" do
-    SiteSetting.discourse_directory_as_homepage = true
+  if Plugin::Instance.method_defined?(:register_homepage)
+    describe "native homepage" do
+      before do
+        SiteSetting.has_login_hint = false
+        SiteSetting.default_homepage = "directory"
+      end
 
-    get "/"
+      it "offers the directory in the homepage selector" do
+        expect(HomepageSiteSetting.choices).to include("directory")
+        expect(SiteSetting.anonymous_homepage).to eq("directory")
+      end
 
-    expect(response).to redirect_to("/directory")
+      it "serves the directory at the root without redirecting anonymous visitors" do
+        get "/"
+
+        expect(response.status).to eq(200)
+        expect(response.headers["Location"]).to be_nil
+        expect(response.body).to include(person.name, "/directory/people/#{person.id}")
+        expect(Nokogiri.HTML5(response.body).at_css(".directory-grid")).to be_present
+      end
+
+      it "serves the directory to signed-in members" do
+        sign_in(Fabricate(:user))
+
+        get "/"
+
+        expect(response.status).to eq(200)
+        expect(Nokogiri.HTML5(response.body).at_css(".directory-grid")).to be_present
+      end
+
+      it "does not let the legacy switch override a different native homepage" do
+        SiteSetting.default_homepage = "latest"
+        SiteSetting.discourse_directory_as_homepage = true
+
+        get "/"
+
+        expect(response.status).to eq(200)
+        expect(Nokogiri.HTML5(response.body).at_css(".directory-grid")).to be_nil
+      end
+
+      it "falls back to the forum when the directory is disabled" do
+        SiteSetting.discourse_directory_enabled = false
+
+        expect(HomepageSiteSetting.choices).not_to include("directory")
+        get "/"
+
+        expect(response.status).to eq(200)
+        expect(Nokogiri.HTML5(response.body).at_css(".directory-grid")).to be_nil
+      end
+
+      it "respects login-required at the homepage while keeping the explicit directory public" do
+        SiteSetting.login_required = true
+
+        get "/"
+        expect(Nokogiri.HTML5(response.body).at_css(".directory-grid")).to be_nil
+
+        get "/directory"
+        expect(response.status).to eq(200)
+        expect(Nokogiri.HTML5(response.body).at_css(".directory-grid")).to be_present
+      end
+
+      it "keeps the normal forum route available" do
+        get "/latest"
+
+        expect(response.status).to eq(200)
+        expect(Nokogiri.HTML5(response.body).at_css(".directory-grid")).to be_nil
+      end
+    end
+  else
+    it "can redirect the site homepage to the directory on older cores" do
+      SiteSetting.discourse_directory_as_homepage = true
+
+      get "/"
+
+      expect(response).to redirect_to("/directory")
+    end
   end
 
   def json_ld

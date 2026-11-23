@@ -92,8 +92,10 @@ expand the sync to scrape or store posts.
 - `discourse_directory_entry_singular`: singular label for a listed person/trade.
 - `discourse_directory_entry_plural`: plural label.
 - `discourse_directory_show_navigation_link`: controls the community sidebar link.
-- `discourse_directory_as_homepage`: redirects `/` to `/directory` while leaving normal forum
-  routes available.
+- On cores with `register_homepage`, Directory is offered in the native `default_homepage`
+  setting and rendered directly at `/`. Registration is anonymous and server-side.
+- `discourse_directory_as_homepage`: legacy redirect on cores without the homepage API.
+  When upgrading to a newer core, select Directory in `default_homepage` instead.
 - `discourse_directory_instagram_sync_enabled`: controls scheduled and manual Instagram sync.
 - `discourse_directory_map_tile_url`: Leaflet tile URL template.
 - `discourse_directory_map_attribution`: attribution rendered on every map.

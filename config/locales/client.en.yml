@@ -1,5 +1,6 @@
 en:
   js:
     discourse_directory:
+      homepage_option: "Directory"
       navigation:
         title: "Directory"
