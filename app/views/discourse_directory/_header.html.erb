@@ -1,0 +1,32 @@
+<% if guardian.is_staff? %>
+  <header class="d-header">
+    <div class="wrap">
+      <div class="contents clearfix">
+        <div class="title">
+          <a href="<%= path "/" %>">
+            <% if application_logo_url.present? %>
+              <picture>
+                <% if application_logo_dark_url.present? %>
+                  <source srcset="<%= application_logo_dark_url %>" media="<%= dark_elements_media_query %>">
+                <% end %>
+                <img src="<%= application_logo_url %>" alt="<%= SiteSetting.title %>" id="site-logo">
+              </picture>
+            <% else %>
+              <h2 id="site-text-logo"><%= SiteSetting.title %></h2>
+            <% end %>
+          </a>
+        </div>
+        <div class="panel clearfix">
+          <nav class="header-buttons directory-header-actions" aria-label="<%= t("discourse_directory.staff_navigation") %>">
+            <a class="btn btn-text btn-small" href="<%= directory_manage_path %>"><%= t("discourse_directory.manage") %></a>
+            <% if guardian.is_admin? %>
+              <a class="btn btn-text btn-primary btn-small" href="<%= path "/admin" %>"><%= t("discourse_directory.site_admin") %></a>
+            <% end %>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </header>
+<% else %>
+  <%= render "application/header", hide_auth_buttons: local_assigns[:hide_auth_buttons] %>
+<% end %>

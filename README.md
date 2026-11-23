@@ -35,6 +35,10 @@ current Discourse plugin API rather than maintaining separate release branches.
 3. Add neighborhoods and specializations, then create shops and people.
 4. Visit `/directory` to see the anonymous public directory.
 
+Staff see **Manage directory** in the header on directory pages. Administrators
+also see **Admin**, linking to Discourse's full administration area. Anonymous
+visitors retain the normal signup and login controls.
+
 The plugin adds a Directory link to Discourse's community navigation. On cores
 with the homepage API, select **Directory** in **default homepage** to serve the
 directory directly at `/`. It is available to anonymous visitors and members;

@@ -524,3 +524,16 @@ a.directory-tags__item:focus-visible {
     grid-template-columns: 1fr;
   }
 }
+
+.directory-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+@media (max-width: 767px) {
+  .directory-header-actions .btn {
+    padding-inline: 0.5rem;
+    font-size: 0.85rem;
+  }
+}

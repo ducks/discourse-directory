@@ -8,9 +8,6 @@
   <header class="directory-hero">
     <h1 class="directory-hero__title"><%= SiteSetting.discourse_directory_title %></h1>
     <p class="directory-hero__description"><%= SiteSetting.discourse_directory_description %></p>
-    <% if guardian.is_staff? %>
-      <p><a class="btn" href="<%= directory_manage_path %>"><%= t("discourse_directory.manage") %></a></p>
-    <% end %>
   </header>
 
   <div class="directory-toolbar">
