@@ -8,63 +8,65 @@
 <main class="directory directory-record">
   <a class="directory-record__back" href="<%= directory_root_path(kind: @kind) %>"><%= t("discourse_directory.back_to_directory") %></a>
 
-  <article class="directory-record__article">
-    <header class="directory-record__header <%= "directory-record__header--text-only" if directory_image_url(@record).blank? %>">
-      <% if directory_image_url(@record).present? %>
-        <img class="directory-record__image" src="<%= directory_image_url(@record) %>" alt="<%= @record.name %>">
-      <% end %>
-      <div>
-        <p class="directory-record__kind"><%= @kind == "people" ? directory_entry_label : t("discourse_directory.shop") %></p>
-        <h1 class="directory-record__title"><%= @record.name %></h1>
-        <% if @kind == "people" %>
-          <% shops = @record.shops.active.ordered %>
-          <% if shops.present? %>
-            <p class="directory-record__workplaces">
-              <span><%= t("discourse_directory.works_at") %></span>
-              <% shops.each_with_index do |shop, index| %><%= ", " if index.positive? %><a href="<%= directory_record_path(shop, "shops") %>"><%= shop.name %></a><% end %>
-            </p>
-          <% end %>
+  <div class="directory-record__layout <%= "directory-record__layout--with-map" if @map_pins.present? %>">
+    <article class="directory-record__article">
+      <header class="directory-record__header <%= "directory-record__header--text-only" if directory_image_url(@record).blank? %>">
+        <% if directory_image_url(@record).present? %>
+          <img class="directory-record__image" src="<%= directory_image_url(@record) %>" alt="<%= @record.name %>">
         <% end %>
-
-        <% if @kind == "people" %>
-          <% labels = @record.specializations.map { |label| [label, :specialization] } + @record.all_neighborhoods.map { |label| [label, :neighborhood] } %>
-        <% else %>
-          <% labels = [@record.neighborhood].compact.map { |label| [label, :neighborhood] } %>
-        <% end %>
-        <% if labels.present? %>
-          <ul class="directory-tags directory-tags--large">
-            <% labels.each do |label, filter| %>
-              <li><a class="directory-tags__item" href="<%= directory_root_path({ kind: @kind, filter => label.slug }) %>"><%= label.name %></a></li>
+        <div>
+          <p class="directory-record__kind"><%= @kind == "people" ? directory_entry_label : t("discourse_directory.shop") %></p>
+          <h1 class="directory-record__title"><%= @record.name %></h1>
+          <% if @kind == "people" %>
+            <% shops = @record.shops.active.ordered %>
+            <% if shops.present? %>
+              <p class="directory-record__workplaces">
+                <span><%= t("discourse_directory.works_at") %></span>
+                <% shops.each_with_index do |shop, index| %><%= ", " if index.positive? %><a href="<%= directory_record_path(shop, "shops") %>"><%= shop.name %></a><% end %>
+              </p>
             <% end %>
-          </ul>
+          <% end %>
+
+          <% if @kind == "people" %>
+            <% labels = @record.specializations.map { |label| [label, :specialization] } + @record.all_neighborhoods.map { |label| [label, :neighborhood] } %>
+          <% else %>
+            <% labels = [@record.neighborhood].compact.map { |label| [label, :neighborhood] } %>
+          <% end %>
+          <% if labels.present? %>
+            <ul class="directory-tags directory-tags--large">
+              <% labels.each do |label, filter| %>
+                <li><a class="directory-tags__item" href="<%= directory_root_path({ kind: @kind, filter => label.slug }) %>"><%= label.name %></a></li>
+              <% end %>
+            </ul>
+          <% end %>
+        </div>
+      </header>
+
+      <% if @record.bio_cooked.present? %>
+        <div class="directory-record__content cooked"><%= @record.bio_cooked.html_safe %></div>
+      <% end %>
+
+      <div class="directory-record__actions">
+        <% if @record.instagram_handle.present? %>
+          <div class="directory-record__social">
+            <h2 class="directory-record__social-heading"><%= t("discourse_directory.instagram") %></h2>
+            <a class="directory-record__instagram" href="https://instagram.com/<%= @record.instagram_handle %>" rel="noopener">@<%= @record.instagram_handle %></a>
+          </div>
+        <% end %>
+        <% if @kind == "people" && @record.booking_url.present? %>
+          <a class="btn btn-primary" href="<%= @record.booking_url %>" rel="noopener"><%= t("discourse_directory.book") %></a>
+        <% end %>
+        <% if @kind == "shops" && @record.website_url.present? %>
+          <a class="btn btn-primary" href="<%= @record.website_url %>" rel="noopener"><%= t("discourse_directory.website") %></a>
         <% end %>
       </div>
-    </header>
+      <% if @kind == "shops" && @record.address.present? %><p class="directory-record__address"><%= @record.address %></p><% end %>
+    </article>
 
-    <% if @record.bio_cooked.present? %>
-      <div class="directory-record__content cooked"><%= @record.bio_cooked.html_safe %></div>
+    <% if @map_pins.present? %>
+      <%= render partial: "map", locals: { pins: @map_pins } %>
     <% end %>
-
-    <div class="directory-record__actions">
-      <% if @record.instagram_handle.present? %>
-        <div class="directory-record__social">
-          <h2 class="directory-record__social-heading"><%= t("discourse_directory.instagram") %></h2>
-          <a class="directory-record__instagram" href="https://instagram.com/<%= @record.instagram_handle %>" rel="noopener">@<%= @record.instagram_handle %></a>
-        </div>
-      <% end %>
-      <% if @kind == "people" && @record.booking_url.present? %>
-        <a class="btn btn-primary" href="<%= @record.booking_url %>" rel="noopener"><%= t("discourse_directory.book") %></a>
-      <% end %>
-      <% if @kind == "shops" && @record.website_url.present? %>
-        <a class="btn btn-primary" href="<%= @record.website_url %>" rel="noopener"><%= t("discourse_directory.website") %></a>
-      <% end %>
-    </div>
-    <% if @kind == "shops" && @record.address.present? %><p class="directory-record__address"><%= @record.address %></p><% end %>
-  </article>
-
-  <% if @map_pins.present? %>
-    <%= render partial: "map", locals: { pins: @map_pins } %>
-  <% end %>
+  </div>
 
   <% if @kind == "shops" %>
     <%= render "affiliations" %>
