@@ -16,15 +16,26 @@
       <div>
         <p class="directory-record__kind"><%= @kind == "people" ? directory_entry_label : t("discourse_directory.shop") %></p>
         <h1 class="directory-record__title"><%= @record.name %></h1>
+        <% if @kind == "people" %>
+          <% shops = @record.shops.active.ordered %>
+          <% if shops.present? %>
+            <p class="directory-record__workplaces">
+              <span><%= t("discourse_directory.works_at") %></span>
+              <% shops.each_with_index do |shop, index| %><%= ", " if index.positive? %><a href="<%= directory_record_path(shop, "shops") %>"><%= shop.name %></a><% end %>
+            </p>
+          <% end %>
+        <% end %>
 
         <% if @kind == "people" %>
-          <% labels = @record.specializations.map(&:name) + @record.all_neighborhoods.map(&:name) %>
+          <% labels = @record.specializations.map { |label| [label, :specialization] } + @record.all_neighborhoods.map { |label| [label, :neighborhood] } %>
         <% else %>
-          <% labels = [@record.neighborhood&.name].compact %>
+          <% labels = [@record.neighborhood].compact.map { |label| [label, :neighborhood] } %>
         <% end %>
         <% if labels.present? %>
           <ul class="directory-tags directory-tags--large">
-            <% labels.each do |label| %><li class="directory-tags__item"><%= label %></li><% end %>
+            <% labels.each do |label, filter| %>
+              <li><a class="directory-tags__item" href="<%= directory_root_path({ kind: @kind, filter => label.slug }) %>"><%= label.name %></a></li>
+            <% end %>
           </ul>
         <% end %>
       </div>
@@ -35,11 +46,11 @@
     <% end %>
 
     <div class="directory-record__actions">
-      <% if @kind == "people" && @record.instagram_handle.present? %>
-        <a class="btn" href="https://instagram.com/<%= @record.instagram_handle %>" rel="noopener"><%= t("discourse_directory.instagram") %></a>
-      <% end %>
-      <% if @kind == "shops" && @record.instagram_handle.present? %>
-        <a class="btn" href="https://instagram.com/<%= @record.instagram_handle %>" rel="noopener"><%= t("discourse_directory.instagram") %></a>
+      <% if @record.instagram_handle.present? %>
+        <div class="directory-record__social">
+          <h2 class="directory-record__social-heading"><%= t("discourse_directory.instagram") %></h2>
+          <a class="directory-record__instagram" href="https://instagram.com/<%= @record.instagram_handle %>" rel="noopener">@<%= @record.instagram_handle %></a>
+        </div>
       <% end %>
       <% if @kind == "people" && @record.booking_url.present? %>
         <a class="btn btn-primary" href="<%= @record.booking_url %>" rel="noopener"><%= t("discourse_directory.book") %></a>
@@ -55,22 +66,9 @@
     <%= render partial: "map", locals: { pins: @map_pins } %>
   <% end %>
 
-  <section class="directory-affiliations">
-    <h2><%= t(@kind == "people" ? "discourse_directory.works_at" : "discourse_directory.works_here") %></h2>
-    <% related_records = @kind == "people" ? @record.shops.active.ordered : @record.entries.active.ordered %>
-    <% if related_records.present? %>
-      <div class="directory-grid directory-grid--compact">
-        <% related_records.each do |related| %>
-          <% related_kind = @kind == "people" ? "shops" : "people" %>
-          <article class="directory-related-card">
-            <h3><a href="<%= directory_record_path(related, related_kind) %>"><%= related.name %></a></h3>
-          </article>
-        <% end %>
-      </div>
-    <% else %>
-      <p><%= t("discourse_directory.no_affiliations") %></p>
-    <% end %>
-  </section>
+  <% if @kind == "shops" %>
+    <%= render "affiliations" %>
+  <% end %>
 
   <% if guardian.is_staff? %>
     <aside class="directory-staff-tools">
