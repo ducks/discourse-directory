@@ -486,6 +486,57 @@ RSpec.describe DiscourseDirectory::DirectoryController do
     end
   end
 
+  it "places linked workplaces beneath the person's name and labels the Instagram handle" do
+    get "/directory/people/#{person.id}/#{person.slug}"
+
+    document = Nokogiri.HTML5(response.body)
+    workplaces = document.at_css(".directory-record__title + .directory-record__workplaces")
+    expect(workplaces.at_css("a")["href"]).to eq("/directory/shops/#{shop.id}/#{shop.slug}")
+    expect(workplaces.text).to include(shop.name)
+    expect(document.at_css(".directory-affiliations")).to be_nil
+    expect(document.at_css(".directory-record__social-heading").text).to eq("Instagram")
+    instagram = document.at_css(".directory-record__instagram")
+    expect(instagram.text).to eq("@river.stone")
+    expect(instagram["href"]).to eq("https://instagram.com/river.stone")
+    expect(instagram["class"].split).not_to include("btn")
+  end
+
+  it "links profile specializations and neighborhoods to matching people" do
+    get "/directory/people/#{person.id}/#{person.slug}"
+
+    links =
+      Nokogiri
+        .HTML5(response.body)
+        .css(".directory-tags a")
+        .to_h { |link| [link.text, link["href"]] }
+    expect(links.fetch("Fine line")).to include("kind=people", "specialization=#{fine_line.slug}")
+    expect(links.fetch("Mississippi")).to include("kind=people", "neighborhood=#{mississippi.slug}")
+
+    links.each_value do |href|
+      get href
+      expect(response.status).to eq(200)
+      names = Nokogiri.HTML5(response.body).css(".directory-card__title").map(&:text)
+      expect(names).to include(person.name)
+      expect(names).not_to include(other_person.name)
+    end
+  end
+
+  it "keeps shop affiliations below the profile and links neighborhoods to matching shops" do
+    get "/directory/shops/#{shop.id}/#{shop.slug}"
+
+    document = Nokogiri.HTML5(response.body)
+    expect(document.at_css(".directory-record__header .directory-affiliations")).to be_nil
+    expect(document.at_css(".directory-affiliations").text).to include(person.name)
+    href = document.at_css(".directory-tags a")["href"]
+    expect(href).to include("kind=shops", "neighborhood=#{mississippi.slug}")
+
+    get href
+    expect(response.status).to eq(200)
+    expect(Nokogiri.HTML5(response.body).css(".directory-card__title").map(&:text)).to include(
+      shop.name,
+    )
+  end
+
   def json_ld
     JSON.parse(Nokogiri.HTML5(response.body).at_css('script[type="application/ld+json"]').text)
   end

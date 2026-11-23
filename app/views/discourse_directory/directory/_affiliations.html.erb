@@ -1,0 +1,16 @@
+<section class="directory-affiliations">
+  <h2><%= t(@kind == "people" ? "discourse_directory.works_at" : "discourse_directory.works_here") %></h2>
+  <% related_records = @kind == "people" ? @record.shops.active.ordered : @record.entries.active.ordered %>
+  <% if related_records.present? %>
+    <div class="directory-grid directory-grid--compact">
+      <% related_records.each do |related| %>
+        <% related_kind = @kind == "people" ? "shops" : "people" %>
+        <article class="directory-related-card">
+          <h3><a href="<%= directory_record_path(related, related_kind) %>"><%= related.name %></a></h3>
+        </article>
+      <% end %>
+    </div>
+  <% else %>
+    <p><%= t("discourse_directory.no_affiliations") %></p>
+  <% end %>
+</section>
