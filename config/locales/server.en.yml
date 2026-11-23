@@ -11,7 +11,7 @@ en:
     discourse_directory_entry_singular: "The singular name for a listed person, such as tattooer or plumber."
     discourse_directory_entry_plural: "The plural name for listed people, such as tattooers or plumbers."
     discourse_directory_show_navigation_link: "Show the directory in the Discourse community navigation."
-    discourse_directory_as_homepage: "Redirect the site homepage to the public directory. The forum remains available at routes such as /latest and /categories."
+    discourse_directory_as_homepage: "Legacy setting for Discourse versions without the homepage API. On newer versions, select Directory in the default homepage setting instead. The forum remains available at /latest and /categories."
     discourse_directory_map_tile_url: "URL template for directory map tiles. Keep the {z}, {x}, and {y} placeholders required by Leaflet."
     discourse_directory_map_attribution: "Attribution displayed on directory maps. This may contain links."
   discourse_directory:

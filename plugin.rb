@@ -33,9 +33,21 @@ after_initialize do
     public_reference_types << DiscourseDirectory::Shop.name
   end
 
-  Discourse::Application.routes.prepend do
-    get "/",
-        to: redirect("#{Discourse.base_path}/directory"),
-        constraints: DiscourseDirectory::HomepageConstraint
+  if respond_to?(:register_homepage)
+    register_homepage(
+      "directory",
+      name: "discourse_directory.homepage_option",
+      path: "/directory",
+      route: "discourse_directory/directory#index",
+      anonymous: true,
+      server_side: true,
+    )
+  else
+    # Older cores use the legacy switch instead of the native homepage selector.
+    Discourse::Application.routes.prepend do
+      get "/",
+          to: redirect("#{Discourse.base_path}/directory"),
+          constraints: DiscourseDirectory::HomepageConstraint
+    end
   end
 end

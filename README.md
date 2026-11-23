@@ -35,9 +35,16 @@ current Discourse plugin API rather than maintaining separate release branches.
 3. Add neighborhoods and specializations, then create shops and people.
 4. Visit `/directory` to see the anonymous public directory.
 
-The plugin adds a Directory link to Discourse's community navigation. Enable
-`discourse directory as homepage` to redirect `/` to `/directory`; normal forum
-routes such as `/latest` and `/categories` remain available.
+The plugin adds a Directory link to Discourse's community navigation. On cores
+with the homepage API, select **Directory** in **default homepage** to serve the
+directory directly at `/`. It is available to anonymous visitors and members;
+normal forum routes such as `/latest` and `/categories` remain available.
+Disabling the plugin restores the normal forum homepage. Login-required sites
+retain Discourse's login screen at `/`, while `/directory` stays public.
+
+On older cores, enable `discourse directory as homepage` for the legacy redirect
+from `/` to `/directory`. After upgrading to a core with the homepage API, select
+Directory in **default homepage**; the legacy switch no longer controls `/`.
 
 When Discourse's sitemap setting is enabled, active people and shops are listed
 at `/directory/sitemap.xml`. The plugin advertises that sitemap in the default
