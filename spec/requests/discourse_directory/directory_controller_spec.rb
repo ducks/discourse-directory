@@ -537,6 +537,25 @@ RSpec.describe DiscourseDirectory::DirectoryController do
     )
   end
 
+  it "groups a located profile and its map in the responsive layout" do
+    get "/directory/people/#{person.id}/#{person.slug}"
+
+    layout = Nokogiri.HTML5(response.body).at_css(".directory-record__layout--with-map")
+    expect(layout.element_children.map { |element| element["class"] }).to include(
+      "directory-record__article",
+      "directory-map",
+    )
+  end
+
+  it "does not reserve a map column for an unlocated profile" do
+    get "/directory/people/#{other_person.id}/#{other_person.slug}"
+
+    document = Nokogiri.HTML5(response.body)
+    expect(document.at_css(".directory-record__layout > .directory-record__article")).to be_present
+    expect(document.at_css(".directory-record__layout--with-map")).to be_nil
+    expect(document.at_css(".directory-map")).to be_nil
+  end
+
   def json_ld
     JSON.parse(Nokogiri.HTML5(response.body).at_css('script[type="application/ld+json"]').text)
   end

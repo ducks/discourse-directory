@@ -241,6 +241,41 @@ a.directory-tags__item:focus-visible {
   border-radius: var(--d-border-radius-large);
 }
 
+.directory-record__layout {
+  display: grid;
+  gap: 1.5rem;
+  align-items: start;
+
+  > * {
+    min-width: 0;
+  }
+
+  > .directory-map {
+    margin: 0;
+  }
+
+  .directory-map__canvas {
+    height: 26rem;
+  }
+}
+
+@media (min-width: 1000px) {
+  .directory-record__layout--with-map {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: stretch;
+
+    > .directory-map {
+      display: flex;
+      min-height: 26rem;
+    }
+
+    .directory-map__canvas {
+      flex: 1;
+      height: auto;
+    }
+  }
+}
+
 .directory-record__header {
   display: grid;
   grid-template-columns: minmax(10rem, 18rem) 1fr;
