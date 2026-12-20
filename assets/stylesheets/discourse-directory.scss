@@ -75,9 +75,85 @@
   min-width: 10rem;
 }
 
-.directory-filters input,
+.directory-filters input:not([type="checkbox"]),
 .directory-filters select {
   width: 100%;
+}
+
+// Multi-select filters: a <details> whose summary looks like a select and
+// whose checkboxes open in a panel over the results.
+// The label is a span (it names a group of checkboxes, not one input), so it
+// needs to be a block to space like the other fields' labels.
+.directory-filters__field > .control-label {
+  display: block;
+}
+
+.directory-multi-filter {
+  position: relative;
+}
+
+// Nested to outrank the details plugin's global summary display and
+// triangle.
+.directory-multi-filter > .directory-multi-filter__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5em 0.65em;
+  border: 1px solid var(--primary-low-mid);
+  border-radius: var(--d-input-border-radius, 4px);
+  background: var(--secondary);
+  color: var(--primary);
+  cursor: pointer;
+  list-style: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &::before {
+    content: none;
+  }
+
+  &::after {
+    content: "\25BE";
+    color: var(--primary-medium);
+  }
+}
+
+.directory-multi-filter__options {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 0.25rem);
+  left: 0;
+  min-width: 100%;
+  max-height: 18rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--primary-low);
+  border-radius: var(--d-border-radius, 4px);
+  background: var(--secondary);
+  box-shadow: var(--shadow-dropdown);
+}
+
+.directory-multi-filter__option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+// Specific enough that a theme's full-width input rule leaves the boxes alone.
+.directory-filters .directory-multi-filter__option input[type="checkbox"] {
+  width: auto;
+  min-height: 0;
+  margin: 0;
 }
 
 .directory-editor input:not([type="checkbox"]),

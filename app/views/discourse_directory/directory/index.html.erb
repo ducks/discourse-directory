@@ -48,40 +48,32 @@
         </div>
 
         <% if @kind == "people" && @specializations.present? %>
-          <div class="control-group directory-filters__field">
-            <label class="control-label" for="directory-specialization"><%= t("discourse_directory.specialization") %></label>
-            <div class="controls">
-              <select id="directory-specialization" class="d-select" name="specialization">
-              <option value=""><%= t("discourse_directory.all_specializations") %></option>
-              <% @specializations.each do |specialization| %>
-                <option value="<%= specialization.slug %>" <%= "selected" if params[:specialization] == specialization.slug %>>
-                  <%= specialization.name %>
-                </option>
-              <% end %>
-              </select>
-            </div>
-          </div>
+          <%= render partial: "multi_filter",
+                     locals: {
+                       name: "specialization",
+                       label: t("discourse_directory.specialization"),
+                       options: @specializations,
+                       selected: @query.specialization_slugs,
+                       all_key: "discourse_directory.all_specializations",
+                       count_key: "discourse_directory.specializations_selected",
+                     } %>
         <% end %>
 
         <% if @neighborhoods.present? %>
-          <div class="control-group directory-filters__field">
-            <label class="control-label" for="directory-neighborhood"><%= t("discourse_directory.neighborhood") %></label>
-            <div class="controls">
-              <select id="directory-neighborhood" class="d-select" name="neighborhood">
-              <option value=""><%= t("discourse_directory.all_neighborhoods") %></option>
-              <% @neighborhoods.each do |neighborhood| %>
-                <option value="<%= neighborhood.slug %>" <%= "selected" if params[:neighborhood] == neighborhood.slug %>>
-                  <%= neighborhood.name %>
-                </option>
-              <% end %>
-              </select>
-            </div>
-          </div>
+          <%= render partial: "multi_filter",
+                     locals: {
+                       name: "neighborhood",
+                       label: t("discourse_directory.neighborhood"),
+                       options: @neighborhoods,
+                       selected: @query.neighborhood_slugs,
+                       all_key: "discourse_directory.all_neighborhoods",
+                       count_key: "discourse_directory.neighborhoods_selected",
+                     } %>
         <% end %>
 
         <div class="controls directory-filters__actions">
           <button class="btn btn-primary" type="submit"><%= t("discourse_directory.filter") %></button>
-          <% if params[:q].present? || params[:specialization].present? || params[:neighborhood].present? %>
+          <% if @query.filtered? %>
             <a class="btn btn-flat" href="<%= directory_root_path(kind: @kind, view: @view) %>"><%= t("discourse_directory.clear_filters") %></a>
           <% end %>
         </div>

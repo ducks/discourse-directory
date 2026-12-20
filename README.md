@@ -2,9 +2,10 @@
 
 A public directory for one local trade in one city. Each installation is the
 scope: tattooers in Portland, plumbers in Chicago, or any other local trade.
-Anonymous visitors can browse people and shops, search, filter by
-specialization or neighborhood, and follow the many-to-many relationships
-between people and the shops where they work.
+Anonymous visitors can browse people and shops, search, filter by any number
+of specializations and neighborhoods, and follow the many-to-many
+relationships between people and the shops where they work. A record matches
+any value picked within a filter and every filter in use.
 
 Directory records are plugin-owned data, not Discourse users, topics, or tags.
 That keeps public listings independent from forum membership and avoids leaking

@@ -1,0 +1,19 @@
+<%# A dropdown of checkboxes. <details> opens and closes without JavaScript,
+    and its summary reads like the select it replaced. %>
+<div class="control-group directory-filters__field">
+  <span class="control-label" id="directory-<%= name %>-label"><%= label %></span>
+  <details class="directory-multi-filter">
+    <summary class="directory-multi-filter__summary" aria-describedby="directory-<%= name %>-label">
+      <%= directory_filter_summary(options, selected, all_key:, count_key:) %>
+    </summary>
+    <fieldset class="directory-multi-filter__options">
+      <legend class="sr-only"><%= label %></legend>
+      <% options.each do |option| %>
+        <label class="directory-multi-filter__option">
+          <input type="checkbox" name="<%= name %>[]" value="<%= option.slug %>" <%= "checked" if selected.include?(option.slug) %>>
+          <%= option.name %>
+        </label>
+      <% end %>
+    </fieldset>
+  </details>
+</div>

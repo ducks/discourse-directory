@@ -223,7 +223,7 @@ RSpec.describe DiscourseDirectory::DirectoryController do
       "kind" => "shops",
       "view" => "map",
       "q" => "River",
-      "neighborhood" => mississippi.slug,
+      "neighborhood[]" => mississippi.slug,
     )
     clear_url = document.at_css(".directory-filters__actions a")["href"]
     expect(Rack::Utils.parse_query(URI(clear_url).query)).to eq("kind" => "people", "view" => "map")
@@ -276,6 +276,71 @@ RSpec.describe DiscourseDirectory::DirectoryController do
     get "/directory", params: { neighborhood: sellwood.slug }
     expect(response.body).to include(other_person.name)
     expect(response.body).not_to include(person.name)
+  end
+
+  it "matches any picked value within a filter and every filter in use" do
+    third =
+      DiscourseDirectory::Entry.create!(
+        name: "Jo Vale",
+        neighborhood: sellwood,
+        specializations: [fine_line],
+      )
+
+    get "/directory", params: { specialization: [fine_line.slug, traditional.slug] }
+    expect(response.body).to include(person.name, other_person.name, third.name)
+
+    get "/directory", params: { neighborhood: [mississippi.slug, sellwood.slug] }
+    expect(response.body).to include(person.name, other_person.name, third.name)
+
+    get "/directory", params: { specialization: [fine_line.slug], neighborhood: [sellwood.slug] }
+    expect(response.body).to include(third.name)
+    expect(response.body).not_to include(person.name, other_person.name)
+
+    get "/directory",
+        params: {
+          specialization: [fine_line.slug, traditional.slug],
+          neighborhood: [sellwood.slug],
+        }
+    expect(response.body).to include(other_person.name, third.name)
+    expect(response.body).not_to include(person.name)
+  end
+
+  it "checks the picked boxes and summarizes them" do
+    get "/directory", params: { specialization: [fine_line.slug, traditional.slug] }
+
+    document = Nokogiri.HTML5(response.body)
+    checked = document.css("input[name='specialization[]'][checked]").map { |input| input["value"] }
+    expect(checked).to contain_exactly(fine_line.slug, traditional.slug)
+    summaries =
+      document.css(".directory-multi-filter__summary").map { |summary| summary.text.strip }
+    expect(summaries).to eq(["2 specializations", "All neighborhoods"])
+
+    get "/directory", params: { neighborhood: [sellwood.slug] }
+    summaries =
+      Nokogiri
+        .HTML5(response.body)
+        .css(".directory-multi-filter__summary")
+        .map { |summary| summary.text.strip }
+    expect(summaries).to eq(["All specializations", "Sellwood"])
+  end
+
+  it "still reads single-value filter links and ignores malformed ones" do
+    get "/directory", params: { specialization: traditional.slug }
+    expect(response.body).to include(other_person.name)
+    expect(response.body).not_to include(person.name)
+
+    get "/directory?specialization[evil]=1"
+    expect(response.status).to eq(200)
+    expect(response.body).to include(person.name, other_person.name)
+  end
+
+  it "uses the known slugs when some are unknown, and shows none when all are" do
+    get "/directory", params: { specialization: [traditional.slug, "nope"] }
+    expect(response.body).to include(other_person.name)
+    expect(response.body).not_to include(person.name)
+
+    get "/directory", params: { specialization: ["nope"] }
+    expect(response.body).not_to include(person.name, other_person.name)
   end
 
   it "finds a person by the name of their shop" do

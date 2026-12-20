@@ -43,7 +43,10 @@ surface is the initializer that adds the Directory link to the community sidebar
 should use built-in Discourse CSS variables and components where practical.
 
 `DirectoryQuery` owns public search, filters, pagination, and the relevant filter options. It
-defaults unknown `kind` values to people and uses a page size of 24.
+defaults unknown `kind` values to people and uses a page size of 24. Specialization and neighborhood
+filters take several slugs (`specialization[]`, `neighborhood[]`; a single value from older links
+still works): any slug within a filter matches, and all filters in use must match. The form
+renders each as a `<details>` dropdown of checkboxes, so it needs no JavaScript.
 
 ## Public and staff behavior
 
