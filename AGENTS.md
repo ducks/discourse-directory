@@ -22,16 +22,26 @@ The main models are:
 
 - `DiscourseDirectory::Entry`: a listed person. An entry can have one direct neighborhood,
   many shops, and many specializations.
-- `DiscourseDirectory::Shop`: a shop with an optional neighborhood. A shop can have many
+- `DiscourseDirectory::Shop`: a shop with an optional neighborhood and district. A shop can have many
   entries.
-- `DiscourseDirectory::Neighborhood`: curated filter taxonomy.
+- `DiscourseDirectory::Neighborhood`: curated filter taxonomy, optionally grouped under a district.
 - `DiscourseDirectory::Specialization`: curated filter taxonomy for people.
+- `DiscourseDirectory::District`: a city's large division, such as a Portland quadrant, with
+  the prefix addresses use for it (SE). The setting `discourse_directory_district_label` names
+  them per city.
 - `DiscourseDirectory::EntryShop`: join model between entries and shops.
 - `DiscourseDirectory::EntrySpecialization`: join model between entries and specializations.
 
 An entry's visible neighborhoods are the union of its direct neighborhood and the
 neighborhoods of its active shops. This supports independent workers and people working at
 several shops.
+
+A shop's district comes from its address, not its neighborhood: neighborhoods can straddle
+district lines, addresses cannot. `District.for_address` picks the first address word matching a
+prefix. Saving a new address sets the district when one matches and otherwise keeps the current
+one, which staff can pick on the form; a new or changed prefix claims matching shops. A
+neighborhood's district only groups the filter list, and reaches people whose direct neighborhood
+it groups.
 
 Map locations belong to shops. Addresses are geocoded asynchronously and the resulting
 coordinates are persisted; public requests must not call the geocoder. The public map groups
@@ -45,7 +55,8 @@ should use built-in Discourse CSS variables and components where practical.
 `DirectoryQuery` owns public search, filters, pagination, and the relevant filter options. It
 defaults unknown `kind` values to people and uses a page size of 24. Specialization and neighborhood
 filters take several slugs (`specialization[]`, `neighborhood[]`; a single value from older links
-still works): any slug within a filter matches, and all filters in use must match. The form
+still works): any slug within a filter matches, and all filters in use must match. `district[]`
+belongs to the neighborhood filter: a district or neighborhood pick matches within it. The form
 renders each as a `<details>` dropdown of checkboxes, so it needs no JavaScript.
 
 ## Public and staff behavior
@@ -66,7 +77,7 @@ Public directory controllers intentionally skip Discourse's login redirect. Anon
 must continue to work even when the host forum has `login_required` enabled.
 
 Staff manage data at `/directory/manage`. The admin controller requires a logged-in staff user
-and provides CRUD for people, shops, neighborhoods, and specializations. Destructive actions
+and provides CRUD for people, shops, districts, neighborhoods, and specializations. Destructive actions
 use confirmation pages. Bios are stored as raw and cooked text using `PrettyText`.
 
 Uploaded and synchronized images use Discourse's `Upload` and `UploadReference` models. A
@@ -134,7 +145,7 @@ cd /var/discourse
 Then enable `discourse_directory_enabled`, configure the labels and description, sign in as
 staff, and populate `/directory/manage` in this order:
 
-1. Neighborhoods and specializations.
+1. Districts (if the city has them), neighborhoods, and specializations.
 2. Shops.
 3. People and their shop/specialization relationships.
 

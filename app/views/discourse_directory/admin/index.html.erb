@@ -54,7 +54,7 @@
                 <%= shop.name %>
                 <p class="directory-geocoding-status"><%= directory_geocoding_status(shop) %></p>
               </td>
-              <td><%= shop.neighborhood&.name %></td>
+              <td><%= directory_shop_place(shop) %></td>
               <td><%= render partial: "instagram_sync", locals: { record: shop, kind: "shops" } %></td>
               <td><%= shop.active? ? t("discourse_directory.active") : t("discourse_directory.inactive") %></td>
               <td><a href="<%= directory_manage_path %>/shops/<%= shop.id %>/edit"><%= t("discourse_directory.edit") %></a></td>
@@ -69,14 +69,39 @@
 
   <div class="directory-manage__taxonomy-grid">
     <section class="directory-manage__section">
+      <h2><%= directory_district_label(plural: true) %></h2>
+      <p class="directory-manage__hint"><%= t("discourse_directory.districts_hint", district: directory_district_label.downcase) %></p>
+      <%= form_with url: "#{directory_manage_path}/districts", method: :post, class: "directory-inline-form" do %>
+        <input name="name" required maxlength="100" placeholder="<%= directory_district_label %>">
+        <input name="prefix" maxlength="10" size="5" placeholder="<%= t("discourse_directory.address_prefix") %>">
+        <input name="sort_order" type="number" size="4" placeholder="<%= t("discourse_directory.sort_order") %>">
+        <button class="btn" type="submit"><%= t("discourse_directory.add") %></button>
+      <% end %>
+      <ul class="directory-manage__taxonomy-list">
+        <% @districts.each do |district| %>
+          <li><span><%= district.name %><% if district.prefix.present? && district.prefix != district.name.upcase %> <small>(<%= district.prefix %>)</small><% end %></span><%= form_with url: "#{directory_manage_path}/districts/#{district.id}", method: :delete do %><button class="btn btn-small" type="submit"><%= t("discourse_directory.remove") %></button><% end %></li>
+        <% end %>
+      </ul>
+    </section>
+
+    <section class="directory-manage__section">
       <h2><%= t("discourse_directory.neighborhoods") %></h2>
       <%= form_with url: "#{directory_manage_path}/neighborhoods", method: :post, class: "directory-inline-form" do %>
         <input name="name" required maxlength="100" placeholder="<%= t("discourse_directory.neighborhood") %>">
+        <% if @districts.any? %><%= select_tag :district_id, options_from_collection_for_select(@districts, :id, :name), include_blank: true, "aria-label": directory_district_label %><% end %>
         <button class="btn" type="submit"><%= t("discourse_directory.add") %></button>
       <% end %>
       <ul class="directory-manage__taxonomy-list">
         <% @neighborhoods.each do |neighborhood| %>
-          <li><span><%= neighborhood.name %></span><%= form_with url: "#{directory_manage_path}/neighborhoods/#{neighborhood.id}", method: :delete do %><button class="btn btn-small" type="submit"><%= t("discourse_directory.remove") %></button><% end %></li>
+          <li>
+            <span><%= neighborhood.name %></span>
+            <% if @districts.any? %>
+              <%= form_with url: "#{directory_manage_path}/neighborhoods/#{neighborhood.id}", method: :post, class: "directory-inline-form" do %>
+                <%= select_tag :district_id, options_from_collection_for_select(@districts, :id, :name, neighborhood.district_id), include_blank: true, "aria-label": t("discourse_directory.district_for", district: directory_district_label, name: neighborhood.name) %>
+                <button class="btn btn-small" type="submit"><%= t("discourse_directory.save") %></button>
+              <% end %>
+            <% end %>
+            <%= form_with url: "#{directory_manage_path}/neighborhoods/#{neighborhood.id}", method: :delete do %><button class="btn btn-small" type="submit"><%= t("discourse_directory.remove") %></button><% end %></li>
         <% end %>
       </ul>
     </section>

@@ -91,8 +91,29 @@ module DiscourseDirectory
       enqueue_instagram_sync(Shop.find(params[:id]))
     end
 
+    def create_district
+      district =
+        District.new(
+          name: params.require(:name),
+          prefix: params[:prefix].to_s,
+          sort_order: params[:sort_order].to_i,
+        )
+      redirect_after_taxonomy_save(district)
+    end
+
+    def destroy_district
+      destroy_taxonomy(District.find(params[:id]))
+    end
+
     def create_neighborhood
-      neighborhood = Neighborhood.new(name: params.require(:name))
+      neighborhood =
+        Neighborhood.new(name: params.require(:name), district_id: params[:district_id].presence)
+      redirect_after_taxonomy_save(neighborhood)
+    end
+
+    def update_neighborhood
+      neighborhood = Neighborhood.find(params[:id])
+      neighborhood.district_id = params[:district_id].presence
       redirect_after_taxonomy_save(neighborhood)
     end
 
@@ -113,8 +134,9 @@ module DiscourseDirectory
 
     def load_dashboard
       @entries = Entry.includes(:shops, :specializations).ordered
-      @shops = Shop.includes(:neighborhood, :entries).ordered
-      @neighborhoods = Neighborhood.ordered
+      @shops = Shop.includes(:neighborhood, :district, :entries).ordered
+      @districts = District.ordered
+      @neighborhoods = Neighborhood.includes(:district).ordered
       @specializations = Specialization.ordered
       @custom_body_class = "discourse-directory discourse-directory--manage"
     end
@@ -137,6 +159,7 @@ module DiscourseDirectory
 
     def load_shop_options
       @neighborhoods = Neighborhood.ordered
+      @districts = District.ordered
       @custom_body_class = "discourse-directory discourse-directory--manage"
     end
 
@@ -172,11 +195,13 @@ module DiscourseDirectory
           :instagram_handle,
           :website_url,
           :neighborhood_id,
+          :district_id,
           :sort_order,
           :active,
         )
         .tap do |attributes|
           attributes[:neighborhood_id] = nil if attributes[:neighborhood_id].blank?
+          attributes[:district_id] = nil if attributes[:district_id].blank?
         end
     end
 

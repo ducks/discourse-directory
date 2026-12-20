@@ -21,6 +21,7 @@ module DiscourseDirectory
           kind: @kind,
           specialization: params[:specialization],
           neighborhood: params[:neighborhood],
+          district: params[:district],
           query: params[:q],
           page: params[:page],
         )
@@ -30,7 +31,8 @@ module DiscourseDirectory
         @records = @query.records
       end
       @specializations = @query.specializations
-      @neighborhoods = @query.neighborhoods
+      @neighborhoods = @query.neighborhoods.includes(:district)
+      @districts = @query.districts
       @custom_body_class = "discourse-directory"
     end
 
@@ -39,7 +41,12 @@ module DiscourseDirectory
       @record =
         Entry
           .active
-          .includes(:image_upload, :neighborhood, :specializations, shops: :neighborhood)
+          .includes(
+            :image_upload,
+            :specializations,
+            neighborhood: :district,
+            shops: %i[neighborhood district],
+          )
           .find_by(id: params[:id])
       raise Discourse::NotFound if @record.blank?
 
@@ -53,7 +60,7 @@ module DiscourseDirectory
       @record =
         Shop
           .active
-          .includes(:neighborhood, entries: %i[neighborhood specializations])
+          .includes(:neighborhood, :district, entries: %i[neighborhood specializations])
           .find_by(id: params[:id])
       raise Discourse::NotFound if @record.blank?
 

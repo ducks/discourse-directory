@@ -6,14 +6,30 @@ module DiscourseDirectory
 
     MAX_SELECTED = 50
 
-    attr_reader :kind, :specialization_slugs, :neighborhood_slugs, :query, :page, :total_count
+    attr_reader :kind,
+                :specialization_slugs,
+                :neighborhood_slugs,
+                :district_slugs,
+                :query,
+                :page,
+                :total_count
 
     # Specializations and neighborhoods each take several slugs: a record
     # matches any of the slugs within a filter, and every filter in use.
-    def initialize(kind:, specialization: nil, neighborhood: nil, query: nil, page: 0)
+    # Districts belong to the neighborhood filter: picking SE matches
+    # anything in SE, alongside any neighborhoods picked.
+    def initialize(
+      kind:,
+      specialization: nil,
+      neighborhood: nil,
+      district: nil,
+      query: nil,
+      page: 0
+    )
       @kind = kind == "shops" ? "shops" : "people"
       @specialization_slugs = self.class.slugs(specialization)
       @neighborhood_slugs = self.class.slugs(neighborhood)
+      @district_slugs = self.class.slugs(district)
       @query = query.to_s.strip
       @page = [page.to_i, 0].max
       @total_count = 0
@@ -27,7 +43,11 @@ module DiscourseDirectory
     end
 
     def filtered?
-      query.present? || specialization_slugs.any? || neighborhood_slugs.any?
+      query.present? || specialization_slugs.any? || place_filtered?
+    end
+
+    def place_filtered?
+      neighborhood_slugs.any? || district_slugs.any?
     end
 
     def records
@@ -67,6 +87,25 @@ module DiscourseDirectory
       Neighborhood.where(id: ids).ordered
     end
 
+    # Districts with something to find: a listed neighborhood, or an active
+    # shop (one with active people, on the people tab) at an address there.
+    def districts
+      shops = Shop.active
+      if kind == "people"
+        shops =
+          shops.where(id: EntryShop.where(entry_id: Entry.active.select(:id)).select(:shop_id))
+      end
+
+      District
+        .where(id: shops.where.not(district_id: nil).select(:district_id))
+        .or(
+          District.where(
+            id: neighborhoods.reorder(nil).where.not(district_id: nil).select(:district_id),
+          ),
+        )
+        .ordered
+    end
+
     def next_page?
       (page + 1) * PAGE_SIZE < total_count
     end
@@ -81,13 +120,30 @@ module DiscourseDirectory
       Neighborhood.where(slug: neighborhood_slugs).pluck(:id)
     end
 
+    def selected_district_ids
+      District.where(slug: district_slugs).pluck(:id)
+    end
+
+    # A shop is in a district by its address, whatever its neighborhood.
+    def matching_place_shops(neighborhood_ids, district_ids)
+      Shop
+        .active
+        .where(neighborhood_id: neighborhood_ids)
+        .or(Shop.active.where(district_id: district_ids))
+    end
+
     def filtered_scope
       kind == "shops" ? filtered_shops : filtered_entries
     end
 
     def filtered_entries
       scope =
-        Entry.active.includes(:image_upload, :neighborhood, :specializations, shops: :neighborhood)
+        Entry.active.includes(
+          :image_upload,
+          :specializations,
+          neighborhood: :district,
+          shops: %i[neighborhood district],
+        )
 
       if specialization_slugs.any?
         specialization_ids = Specialization.where(slug: specialization_slugs).pluck(:id)
@@ -99,18 +155,22 @@ module DiscourseDirectory
           )
       end
 
-      if neighborhood_slugs.any?
+      if place_filtered?
         neighborhood_ids = selected_neighborhood_ids
-        return scope.none if neighborhood_ids.empty?
+        district_ids = selected_district_ids
+        return scope.none if neighborhood_ids.empty? && district_ids.empty?
 
+        # Direct neighborhoods have no address, so a district reaches them
+        # through the neighborhood's own district.
+        direct_ids = neighborhood_ids + Neighborhood.where(district_id: district_ids).pluck(:id)
         shop_entry_ids =
           EntryShop.where(
-            shop_id: Shop.active.where(neighborhood_id: neighborhood_ids).select(:id),
+            shop_id: matching_place_shops(neighborhood_ids, district_ids).select(:id),
           ).select(:entry_id)
         scope =
           scope.where(
             "discourse_directory_entries.neighborhood_id IN (:ids) OR discourse_directory_entries.id IN (:entry_ids)",
-            ids: neighborhood_ids,
+            ids: direct_ids,
             entry_ids: shop_entry_ids,
           )
       end
@@ -133,13 +193,14 @@ module DiscourseDirectory
     end
 
     def filtered_shops
-      scope = Shop.active.includes(:neighborhood, :entries)
+      scope = Shop.active.includes(:neighborhood, :district, :entries)
 
-      if neighborhood_slugs.any?
+      if place_filtered?
         neighborhood_ids = selected_neighborhood_ids
-        return scope.none if neighborhood_ids.empty?
+        district_ids = selected_district_ids
+        return scope.none if neighborhood_ids.empty? && district_ids.empty?
 
-        scope = scope.where(neighborhood_id: neighborhood_ids)
+        scope = scope.where(id: matching_place_shops(neighborhood_ids, district_ids).select(:id))
       end
 
       if query.present?

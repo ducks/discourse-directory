@@ -24,7 +24,10 @@ DiscourseDirectory::Engine.routes.draw do
   post "manage/shops/:id/sync-instagram" => "admin#sync_shop_instagram"
   delete "manage/shops/:id" => "admin#destroy_shop"
 
+  post "manage/districts" => "admin#create_district"
+  delete "manage/districts/:id" => "admin#destroy_district"
   post "manage/neighborhoods" => "admin#create_neighborhood"
+  post "manage/neighborhoods/:id" => "admin#update_neighborhood"
   delete "manage/neighborhoods/:id" => "admin#destroy_neighborhood"
   post "manage/specializations" => "admin#create_specialization"
   delete "manage/specializations/:id" => "admin#destroy_specialization"

@@ -14,6 +14,9 @@
     <label><span><%= t("discourse_directory.instagram_handle") %></span><%= form.text_field :instagram_handle, maxlength: 100 %></label>
     <label><span><%= t("discourse_directory.website_url") %></span><%= form.url_field :website_url, maxlength: 2000 %></label>
     <label><span><%= t("discourse_directory.neighborhood") %></span><%= form.collection_select :neighborhood_id, @neighborhoods, :id, :name, include_blank: true %></label>
+    <% if @districts.any? %>
+      <label><span><%= directory_district_label %></span><%= form.collection_select :district_id, @districts, :id, :name, include_blank: true %><small><%= t("discourse_directory.district_from_address", district: directory_district_label.downcase) %></small></label>
+    <% end %>
     <label><span><%= t("discourse_directory.sort_order") %></span><%= form.number_field :sort_order %></label>
     <input type="hidden" name="shop[active]" value="0">
     <label class="directory-editor__checkbox"><%= form.check_box :active, include_hidden: false %> <span><%= t("discourse_directory.active") %></span></label>

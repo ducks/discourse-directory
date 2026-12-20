@@ -149,6 +149,58 @@ RSpec.describe DiscourseDirectory::AdminController do
     expect(DiscourseDirectory::Entry.exists?(entry.id)).to eq(false)
   end
 
+  it "lets staff curate districts and group neighborhoods under them" do
+    sign_in(admin)
+    SiteSetting.discourse_directory_district_label = "Quadrant"
+    SiteSetting.discourse_directory_district_label_plural = "Quadrants"
+    shop = DiscourseDirectory::Shop.create!(name: "Rose City Tattoo", address: "1 SE Stark St")
+
+    post "/directory/manage/districts", params: { name: "SE", prefix: "se", sort_order: "2" }
+    expect(response).to redirect_to("/directory/manage")
+    district = DiscourseDirectory::District.last
+    expect(district).to have_attributes(name: "SE", prefix: "SE", sort_order: 2)
+    expect(shop.reload.district).to eq(district)
+
+    post "/directory/manage/districts", params: { name: "Southeast", prefix: "SE" }
+    expect(flash[:alert]).to be_present
+
+    post "/directory/manage/neighborhoods", params: { name: "Sellwood", district_id: district.id }
+    neighborhood = DiscourseDirectory::Neighborhood.last
+    expect(neighborhood.district).to eq(district)
+
+    post "/directory/manage/neighborhoods/#{neighborhood.id}", params: { district_id: "" }
+    expect(neighborhood.reload.district).to be_nil
+
+    get "/directory/manage"
+    expect(response.body).to include("Quadrants", "SE")
+    get "/directory/manage/shops/#{shop.id}/edit"
+    expect(response.body).to include(%(name="shop[district_id]"))
+
+    post "/directory/manage/shops/#{shop.id}",
+         params: {
+           shop: {
+             name: shop.name,
+             address: "1 E Burnside St",
+             district_id: district.id,
+             active: "1",
+           },
+         }
+    expect(shop.reload.district).to eq(district)
+
+    delete "/directory/manage/districts/#{district.id}"
+    expect(DiscourseDirectory::District.exists?(district.id)).to eq(false)
+    expect(shop.reload.district).to be_nil
+  end
+
+  it "keeps district management staff-only" do
+    sign_in(user)
+
+    post "/directory/manage/districts", params: { name: "SE", prefix: "SE" }
+
+    expect(response.status).to eq(403)
+    expect(DiscourseDirectory::District.count).to eq(0)
+  end
+
   it "refuses to remove taxonomy that is still assigned" do
     sign_in(admin)
     neighborhood = DiscourseDirectory::Neighborhood.create!(name: "Mississippi")
