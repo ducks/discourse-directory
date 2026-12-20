@@ -4,6 +4,9 @@
     <% if record.instagram_sync_error.present? %>
       <strong class="directory-instagram-sync__error"><%= t("discourse_directory.instagram_sync_failed") %></strong>
       <small><%= record.instagram_sync_error %></small>
+      <% if record.instagram_sync_retry_at.present? && record.instagram_sync_retry_at > Time.zone.now %>
+        <small><%= t("discourse_directory.instagram_sync_retry", time: time_ago_in_words(record.instagram_sync_retry_at)) %></small>
+      <% end %>
     <% end %>
     <% if record.instagram_synced_at.present? %>
       <small><%= t("discourse_directory.instagram_synced", time: time_ago_in_words(record.instagram_synced_at)) %></small>

@@ -269,6 +269,7 @@ module DiscourseDirectory
         ::Jobs::DiscourseDirectory::SyncInstagramProfile,
         record_type: record.class.name,
         record_id: record.id,
+        manual: true,
       )
       redirect_to manage_path,
                   notice: I18n.t("discourse_directory.instagram_sync_queued"),

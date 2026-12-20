@@ -76,10 +76,18 @@ Instagram synchronization is best-effort and uses Instagram's public page respon
 supported anonymous API. It may break or be throttled without warning.
 
 When both the plugin and Instagram sync settings are enabled, a scheduled job runs daily and
-queues one regular job per person/shop with a handle. Jobs are staggered by ten seconds. A
+queues a regular job for each person/shop whose handle is due (`InstagramProfileSyncer.due`):
+not synced in the last week and not backing off. Jobs are staggered by ten seconds. A
 successful sync stores the public profile name, biography, timestamp, and profile image in
 Discourse's upload store. A failure records the error without deleting the last successful
 metadata or image.
+
+`InstagramClient` raises `Blocked` when Instagram refuses this server (login wall, 401/403/429),
+`NotFound` for a missing or mismatched handle, and `Unreadable` when the page lacks the profile.
+`Blocked` trips the site-wide `InstagramSyncPause` (PluginStore; one day, doubling to a week)
+instead of counting against the record; other failures back the record off with
+`instagram_sync_failures` and `instagram_sync_retry_at`. Staff "Sync now" passes `manual: true`
+and ignores both. Requests send `Discourse.user_agent`; do not impersonate a crawler or browser.
 
 Do not make the public directory depend on a successful Instagram request, and do not silently
 expand the sync to scrape or store posts.

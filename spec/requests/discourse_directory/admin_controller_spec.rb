@@ -208,8 +208,26 @@ RSpec.describe DiscourseDirectory::AdminController do
       expect(jobs.first.dig("args", 0)).to include(
         "record_type" => entry.class.name,
         "record_id" => entry.id,
+        "manual" => true,
       )
     end
+  end
+
+  it "tells staff when Instagram sync is paused and when a profile retries" do
+    SiteSetting.discourse_directory_instagram_sync_enabled = true
+    sign_in(admin)
+    entry = DiscourseDirectory::Entry.create!(name: "Damn Zippy", instagram_handle: "damn_zippy")
+    entry.update_columns(instagram_sync_error: "gone", instagram_sync_retry_at: 3.days.from_now)
+
+    get "/directory/manage"
+    expect(response.body).not_to include("Instagram sync is paused")
+    expect(response.body).to include("Next try in")
+
+    DiscourseDirectory::InstagramSyncPause.trip!("Instagram asked for a login")
+    get "/directory/manage"
+
+    expect(response.body).to include("Instagram sync is paused until")
+    expect(response.body).to include("Instagram asked for a login")
   end
 
   it "does not enqueue a synchronization without an Instagram handle" do

@@ -13,6 +13,13 @@
     </div>
   </header>
 
+  <% if SiteSetting.discourse_directory_instagram_sync_enabled && DiscourseDirectory::InstagramSyncPause.paused? %>
+    <div class="directory-notice directory-instagram-paused">
+      <strong><%= t("discourse_directory.instagram_sync_paused", time: l(DiscourseDirectory::InstagramSyncPause.paused_until, format: :long)) %></strong>
+      <%= t("discourse_directory.instagram_sync_paused_reason", reason: DiscourseDirectory::InstagramSyncPause.reason) %>
+    </div>
+  <% end %>
+
   <section class="directory-manage__section">
     <h2><%= directory_entries_label.titleize %></h2>
     <% if @entries.present? %>
