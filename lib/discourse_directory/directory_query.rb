@@ -4,15 +4,30 @@ module DiscourseDirectory
   class DirectoryQuery
     PAGE_SIZE = 24
 
-    attr_reader :kind, :specialization, :neighborhood, :query, :page, :total_count
+    MAX_SELECTED = 50
 
+    attr_reader :kind, :specialization_slugs, :neighborhood_slugs, :query, :page, :total_count
+
+    # Specializations and neighborhoods each take several slugs: a record
+    # matches any of the slugs within a filter, and every filter in use.
     def initialize(kind:, specialization: nil, neighborhood: nil, query: nil, page: 0)
       @kind = kind == "shops" ? "shops" : "people"
-      @specialization = specialization.to_s
-      @neighborhood = neighborhood.to_s
+      @specialization_slugs = self.class.slugs(specialization)
+      @neighborhood_slugs = self.class.slugs(neighborhood)
       @query = query.to_s.strip
       @page = [page.to_i, 0].max
       @total_count = 0
+    end
+
+    # A param arrives as one slug from older links, a list from the filter
+    # checkboxes, or something else from a hand-edited URL.
+    def self.slugs(value)
+      list = value.is_a?(Array) ? value : [value]
+      list.grep(String).map(&:strip).reject(&:blank?).uniq.first(MAX_SELECTED)
+    end
+
+    def filtered?
+      query.present? || specialization_slugs.any? || neighborhood_slugs.any?
     end
 
     def records
@@ -62,6 +77,10 @@ module DiscourseDirectory
 
     private
 
+    def selected_neighborhood_ids
+      Neighborhood.where(slug: neighborhood_slugs).pluck(:id)
+    end
+
     def filtered_scope
       kind == "shops" ? filtered_shops : filtered_entries
     end
@@ -70,25 +89,28 @@ module DiscourseDirectory
       scope =
         Entry.active.includes(:image_upload, :neighborhood, :specializations, shops: :neighborhood)
 
-      if specialization.present?
-        specialization_id = Specialization.find_by(slug: specialization)&.id
-        return scope.none if specialization_id.blank?
+      if specialization_slugs.any?
+        specialization_ids = Specialization.where(slug: specialization_slugs).pluck(:id)
+        return scope.none if specialization_ids.empty?
 
-        scope = scope.where(id: EntrySpecialization.where(specialization_id:).select(:entry_id))
-      end
-
-      if neighborhood.present?
-        neighborhood_id = Neighborhood.find_by(slug: neighborhood)&.id
-        return scope.none if neighborhood_id.blank?
-
-        shop_entry_ids =
-          EntryShop.where(shop_id: Shop.active.where(neighborhood_id:).select(:id)).select(
-            :entry_id,
-          )
         scope =
           scope.where(
-            "discourse_directory_entries.neighborhood_id = :id OR discourse_directory_entries.id IN (:entry_ids)",
-            id: neighborhood_id,
+            id: EntrySpecialization.where(specialization_id: specialization_ids).select(:entry_id),
+          )
+      end
+
+      if neighborhood_slugs.any?
+        neighborhood_ids = selected_neighborhood_ids
+        return scope.none if neighborhood_ids.empty?
+
+        shop_entry_ids =
+          EntryShop.where(
+            shop_id: Shop.active.where(neighborhood_id: neighborhood_ids).select(:id),
+          ).select(:entry_id)
+        scope =
+          scope.where(
+            "discourse_directory_entries.neighborhood_id IN (:ids) OR discourse_directory_entries.id IN (:entry_ids)",
+            ids: neighborhood_ids,
             entry_ids: shop_entry_ids,
           )
       end
@@ -113,11 +135,11 @@ module DiscourseDirectory
     def filtered_shops
       scope = Shop.active.includes(:neighborhood, :entries)
 
-      if neighborhood.present?
-        neighborhood_id = Neighborhood.find_by(slug: neighborhood)&.id
-        return scope.none if neighborhood_id.blank?
+      if neighborhood_slugs.any?
+        neighborhood_ids = selected_neighborhood_ids
+        return scope.none if neighborhood_ids.empty?
 
-        scope = scope.where(neighborhood_id:)
+        scope = scope.where(neighborhood_id: neighborhood_ids)
       end
 
       if query.present?

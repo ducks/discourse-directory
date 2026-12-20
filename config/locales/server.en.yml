@@ -24,6 +24,12 @@ en:
     address: "Address"
     all_neighborhoods: "All neighborhoods"
     all_specializations: "All specializations"
+    specializations_selected:
+      one: "%{count} specialization"
+      other: "%{count} specializations"
+    neighborhoods_selected:
+      one: "%{count} neighborhood"
+      other: "%{count} neighborhoods"
     back_to_directory: "Back to directory"
     back_to_manage: "Back to directory management"
     bio: "Biography"

@@ -23,10 +23,20 @@ module DiscourseDirectory
       {
         kind: @kind,
         view: @view,
-        specialization: params[:specialization].presence,
-        neighborhood: params[:neighborhood].presence,
+        specialization: @query.specialization_slugs.presence,
+        neighborhood: @query.neighborhood_slugs.presence,
         q: params[:q].presence,
       }.compact.merge(overrides).compact
+    end
+
+    # The summary line of a multi-select filter: "All neighborhoods", the one
+    # picked, or how many.
+    def directory_filter_summary(options, selected, all_key:, count_key:)
+      picked = options.select { |option| selected.include?(option.slug) }
+      return t(all_key) if picked.empty?
+      return picked.first.name if picked.one?
+
+      t(count_key, count: picked.size)
     end
 
     def directory_excerpt(record, length = 180)
