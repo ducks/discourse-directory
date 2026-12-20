@@ -86,9 +86,9 @@ following their chosen tile provider's usage policy.
 
 ## Instagram sync
 
-People and shops with an Instagram handle are refreshed once per day when
-`discourse_directory_instagram_sync_enabled` is enabled. Requests are staggered
-to avoid sending a burst to Instagram. The sync caches the public profile name
+People and shops with an Instagram handle are refreshed weekly when
+`discourse_directory_instagram_sync_enabled` is enabled. A daily job queues the
+profiles that are due, staggered to avoid sending a burst to Instagram. The sync caches the public profile name
 and biography and downloads the current profile picture into Discourse's upload
 store. A staff-uploaded image remains preferred over the synchronized image.
 
@@ -97,6 +97,21 @@ sync is therefore best-effort: a missing field, throttled request, or changed
 response is recorded on the directory record without deleting its last
 successful metadata or image. Recent Instagram posts are not currently stored
 as directory portfolio items.
+
+Requests identify themselves as this Discourse server. Failures are sorted by
+what they say about the next attempt:
+
+- Instagram refusing the server (a login page, HTTP 401, 403 or 429) pauses
+  all syncing for a day, doubling up to a week while refusals continue. Staff
+  see the pause and its reason on `/directory/manage`.
+- Any other failure (missing handle, a page without the profile) backs that
+  profile off for 1, 2, 4 and up to 28 days. Changing the handle starts over.
+- A success clears both.
+
+"Sync now" on a profile ignores the pause and the backoff, so it doubles as a
+check on whether Instagram has lifted a block. Pages without the embedded
+profile JSON fall back to link-preview tags, which have the name and picture
+but no biography; the last synced biography is kept.
 
 The public directory deliberately remains available when Discourse's
 `login_required` setting is enabled. Member accounts, an invite-only forum, and

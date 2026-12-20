@@ -5,7 +5,7 @@ en:
         has_many: "Cannot delete this record while %{record} are still assigned to it"
   site_settings:
     discourse_directory_enabled: "Enable the public trade directory."
-    discourse_directory_instagram_sync_enabled: "Refresh directory Instagram profile data and images once per day."
+    discourse_directory_instagram_sync_enabled: "Refresh directory Instagram profile data and images weekly. Failing profiles retry less often, and syncing pauses when Instagram refuses this server."
     discourse_directory_title: "The name shown at the top of the directory."
     discourse_directory_description: "A short introduction shown on the directory home page."
     discourse_directory_entry_singular: "The singular name for a listed person, such as tattooer or plumber."
@@ -52,6 +52,9 @@ en:
     instagram_sync_disabled: "Instagram synchronization is disabled"
     instagram_sync_failed: "Last sync failed"
     instagram_sync_queued: "Instagram synchronization queued"
+    instagram_sync_paused: "Instagram sync is paused until %{time}."
+    instagram_sync_paused_reason: "Instagram refused this server (%{reason}). Syncing resumes on its own; \"Sync now\" on a profile tries anyway."
+    instagram_sync_retry: "Next try in %{time}"
     instagram_synced: "Last synced %{time} ago"
     image: "Photo"
     image_must_be_image: "must be an image"

@@ -18,6 +18,8 @@ module Jobs
           end
         record = model.find_by(id: args[:record_id])
         return if record.nil? || record.instagram_handle.blank?
+        # Staff "Sync now" runs anyway, so it can show whether a pause is over.
+        return if ::DiscourseDirectory::InstagramSyncPause.paused? && !args[:manual]
 
         ::DiscourseDirectory::InstagramProfileSyncer.sync(record)
       end

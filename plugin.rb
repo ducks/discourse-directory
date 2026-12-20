@@ -22,6 +22,7 @@ after_initialize do
   require_relative "lib/discourse_directory/geocoder"
   require_relative "lib/discourse_directory/instagram_client"
   require_relative "lib/discourse_directory/instagram_profile_syncer"
+  require_relative "lib/discourse_directory/instagram_sync_pause"
   require_relative "lib/discourse_directory/map_pins"
 
   UploadSecurity.register_custom_public_type("discourse_directory")

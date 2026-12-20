@@ -11,6 +11,7 @@ module DiscourseDirectory
       validates :instagram_handle, length: { maximum: 100 }, format: { with: /\A[a-zA-Z0-9._]*\z/ }
 
       before_validation :normalize_instagram_handle
+      before_update :reset_instagram_sync_backoff, if: :will_save_change_to_instagram_handle?
       after_save :update_directory_upload_references, if: :directory_upload_ids_changed?
     end
 
@@ -26,6 +27,13 @@ module DiscourseDirectory
 
     def directory_upload_ids_changed?
       saved_change_to_instagram_image_upload_id?
+    end
+
+    # A new handle is a new profile: drop the old one's failures and error.
+    def reset_instagram_sync_backoff
+      self.instagram_sync_failures = 0
+      self.instagram_sync_retry_at = nil
+      self.instagram_sync_error = ""
     end
 
     def normalize_instagram_handle

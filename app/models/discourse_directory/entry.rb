@@ -62,6 +62,8 @@ end
 #  instagram_handle          :string           default(""), not null
 #  instagram_profile_name    :string           default(""), not null
 #  instagram_sync_error      :text             default(""), not null
+#  instagram_sync_failures   :integer          default(0), not null
+#  instagram_sync_retry_at   :datetime
 #  instagram_synced_at       :datetime
 #  name                      :string           not null
 #  sort_order                :integer          default(0), not null

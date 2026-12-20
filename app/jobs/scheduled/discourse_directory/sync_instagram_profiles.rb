@@ -9,10 +9,9 @@ module Jobs
         return if !SiteSetting.discourse_directory_enabled
         return if !SiteSetting.discourse_directory_instagram_sync_enabled
 
-        records =
-          [::DiscourseDirectory::Entry, ::DiscourseDirectory::Shop].flat_map do |model|
-            model.where.not(instagram_handle: "").to_a
-          end
+        return if ::DiscourseDirectory::InstagramSyncPause.paused?
+
+        records = ::DiscourseDirectory::InstagramProfileSyncer.due
         records.each_with_index do |record, index|
           Jobs.enqueue_in(
             index * 10.seconds,
