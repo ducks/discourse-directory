@@ -43,10 +43,10 @@ module DiscourseDirectory
       options.select { |option| selected.include?(option.slug) }.map(&:name)
     end
 
-    # "Montavilla, NE": a shop's neighborhood and the district its address
-    # is in. Either part may be missing.
+    # "Montavilla, NE": a shop's neighborhood and district. Either part may
+    # be missing.
     def directory_shop_place(shop)
-      [shop.neighborhood&.name, shop.district&.name].compact.join(", ").presence
+      [shop.neighborhood&.name, shop.place_district&.name].compact.join(", ").presence
     end
 
     # A person's places come from their active shops (so a Montavilla shop on
@@ -61,7 +61,7 @@ module DiscourseDirectory
     end
 
     def directory_person_districts(entry)
-      districts = entry.shops.select(&:active?).filter_map(&:district)
+      districts = entry.shops.select(&:active?).filter_map(&:place_district)
       districts << entry.neighborhood.district if entry.neighborhood&.district
       districts.uniq.sort_by { |district| [district.sort_order, district.name] }
     end

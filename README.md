@@ -66,18 +66,19 @@ set for someone who works independently.
 
 ## Districts
 
-Some cities have larger divisions that addresses name, such as Portland's
-quadrants (1234 SE Division St). Rename them with `discourse directory district
-label` and its plural, then add each one at `/directory/manage` with its address
-prefix. A shop's district comes from the first word of its address that matches
-a prefix, so a neighborhood that straddles a dividing line puts each shop on the
-right side of it. Staff can pick a district for an address without a prefix;
-the pick stands until the address changes. Adding a prefix assigns existing
-shops whose addresses name it.
+Districts group neighborhoods into larger areas: Portland's quadrants, a city's
+boroughs or wards. Rename them with `discourse directory district label` and its
+plural, add them at `/directory/manage`, and group each neighborhood under one.
+A shop is in its neighborhood's district.
 
-Neighborhoods can be grouped under a district. In the public filter each district
+Where addresses name the district, as Portland's do (1234 SE Division St), give
+it an address prefix. A shop whose address contains a prefix as a word is placed
+by the address instead, so a neighborhood that crosses a dividing line puts each
+shop on the right side of it. Staff can also pick a shop's district on its form;
+the pick stands until the address changes. Adding a prefix assigns existing
+shops whose addresses name it. In the public filter each district
 heads its neighborhoods with an "All of SE" option, which matches shops in that
-district by address, the people at them, and people whose direct neighborhood is
+district, the people at them, and people whose direct neighborhood is
 grouped there. District and neighborhood picks combine within the one filter.
 Cards and profiles read "Montavilla, SE".
 

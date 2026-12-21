@@ -134,7 +134,7 @@ module DiscourseDirectory
 
     def load_dashboard
       @entries = Entry.includes(:shops, :specializations).ordered
-      @shops = Shop.includes(:neighborhood, :district, :entries).ordered
+      @shops = Shop.includes(:district, :entries, neighborhood: :district).ordered
       @districts = District.ordered
       @neighborhoods = Neighborhood.includes(:district).ordered
       @specializations = Specialization.ordered

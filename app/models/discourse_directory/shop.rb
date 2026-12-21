@@ -43,6 +43,13 @@ module DiscourseDirectory
       latitude.present? && longitude.present?
     end
 
+    # The district from the address (or picked by staff), else the one its
+    # neighborhood is grouped under. Most cities' addresses name no district;
+    # where they do, the address wins for neighborhoods that cross a line.
+    def place_district
+      district || neighborhood&.district
+    end
+
     private
 
     # A new address decides the district from its prefix. One that names none

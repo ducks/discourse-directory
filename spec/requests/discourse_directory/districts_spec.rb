@@ -49,6 +49,31 @@ RSpec.describe DiscourseDirectory::DirectoryController do
     expect(card_names).to contain_exactly(stark_artist.name, glisan_artist.name)
   end
 
+  it "places shops without a district prefix by their neighborhood" do
+    hosford = DiscourseDirectory::Neighborhood.create!(name: "Hosford-Abernethy", district: se)
+    plain_shop =
+      DiscourseDirectory::Shop.create!(
+        name: "Clinton Street Tattoo",
+        address: "2600 Clinton Street",
+        neighborhood: hosford,
+      )
+    DiscourseDirectory::Entry.create!(name: "Ed Clinton", shops: [plain_shop])
+
+    get "/directory", params: { kind: "shops", district: [se.slug] }
+    expect(card_names).to contain_exactly(stark_shop.name, plain_shop.name)
+
+    # Glisan's address prefix outranks Montavilla's grouping under SE.
+    expect(card_names).not_to include(glisan_shop.name)
+
+    get "/directory", params: { district: [se.slug] }
+    expect(card_names).to include("Ed Clinton")
+
+    get "/directory/shops/#{plain_shop.id}/#{plain_shop.slug}"
+    expect(Nokogiri.HTML5(response.body).css(".directory-tags a").map(&:text)).to eq(
+      %w[Hosford-Abernethy SE],
+    )
+  end
+
   it "combines districts and neighborhoods within the place filter" do
     get "/directory", params: { district: [ne.slug], neighborhood: [unsorted.slug] }
     expect(card_names).to contain_exactly(glisan_artist.name, unsorted_artist.name)

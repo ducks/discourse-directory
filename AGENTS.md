@@ -36,12 +36,13 @@ An entry's visible neighborhoods are the union of its direct neighborhood and th
 neighborhoods of its active shops. This supports independent workers and people working at
 several shops.
 
-A shop's district comes from its address, not its neighborhood: neighborhoods can straddle
-district lines, addresses cannot. `District.for_address` picks the first address word matching a
-prefix. Saving a new address sets the district when one matches and otherwise keeps the current
-one, which staff can pick on the form; a new or changed prefix claims matching shops. A
-neighborhood's district only groups the filter list, and reaches people whose direct neighborhood
-it groups.
+A shop's district (`Shop#place_district`) is its own `district_id`, else its neighborhood's.
+Most cities' addresses name no district, so the neighborhood is the usual source. Where they do,
+a district has a prefix and the address wins, since neighborhoods can straddle district lines and
+addresses cannot. `District.for_address` picks the first address word matching a prefix. Saving a
+new address sets `district_id` when one matches and otherwise keeps it (staff can pick or clear it
+on the form); a new or changed prefix claims matching shops. People with a direct neighborhood
+are in its district.
 
 Map locations belong to shops. Addresses are geocoded asynchronously and the resulting
 coordinates are persisted; public requests must not call the geocoder. The public map groups
