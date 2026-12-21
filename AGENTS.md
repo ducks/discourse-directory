@@ -67,6 +67,9 @@ publicly. Staff approve one into an inactive `Entry` (the shop name links an exi
 the same name) or reject it; both delete the request, so emails are not kept. The public form
 is rate limited per IP, capped at `JoinRequest::MAX_PENDING`, and has a honeypot field
 (`company`) whose submissions get the normal thanks page and are dropped.
+A new request queues `NotifyJoinRequest`, which sends the staff group a system message
+(core `GroupMessage`, at most hourly) linking the manage page. It names no one, so requester
+details never leave the plugin tables.
 
 Shops answer a fixed list of accessibility features (`Shop::ACCESSIBILITY_FEATURES`) as
 nullable booleans: NULL means not checked and must never be shown or filtered as "no".

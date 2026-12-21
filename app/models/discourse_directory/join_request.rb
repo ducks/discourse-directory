@@ -20,6 +20,8 @@ module DiscourseDirectory
 
     before_validation :normalize_instagram_handle
 
+    after_create_commit { Jobs.enqueue(Jobs::DiscourseDirectory::NotifyJoinRequest) }
+
     scope :oldest_first, -> { order(:created_at, :id) }
 
     def self.queue_full?

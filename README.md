@@ -116,6 +116,8 @@ listed** link to the directory footer. It opens a form at `/directory/join`
 for a name, email, Instagram, booking link, shop, neighborhood, specializations
 and a message. Requests wait at the top of `/directory/manage`; nothing is
 published until staff act.
+Staff get a message in their inbox when requests arrive, at most once an hour.
+It links the management page and leaves the requester's details out.
 
 **Approve** creates an inactive listing from the request, linked to an existing
 shop with the same name, and opens it for editing before you publish it.

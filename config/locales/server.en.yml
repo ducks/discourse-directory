@@ -18,6 +18,13 @@ en:
     discourse_directory_as_homepage: "Legacy setting for Discourse versions without the homepage API. On newer versions, select Directory in the default homepage setting instead. The forum remains available at /latest and /categories."
     discourse_directory_map_tile_url: "URL template for directory map tiles. Keep the {z}, {x}, and {y} placeholders required by Leaflet."
     discourse_directory_map_attribution: "Attribution displayed on directory maps. This may contain links."
+  system_messages:
+    discourse_directory_join_request:
+      subject_template: "New requests to be listed in the directory"
+      text_body_template: |
+        Someone has asked to be listed in the directory. Requests wait for staff on the [directory management page](%{manage_url}), where you can approve or reject them.
+
+        This message is sent at most once an hour, so more requests may be waiting.
   discourse_directory:
     staff_navigation: "Directory staff navigation"
     site_admin: "Admin"
