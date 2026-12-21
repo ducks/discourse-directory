@@ -149,6 +149,28 @@
   cursor: pointer;
 }
 
+.directory-multi-filter__group + .directory-multi-filter__group {
+  margin-top: 0.35rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--primary-low);
+}
+
+// Outranks core's .form-vertical .control-group label.
+.directory-filters .directory-multi-filter .directory-multi-filter__option--district,
+.directory-filters .directory-multi-filter .directory-multi-filter__heading {
+  font-weight: 600;
+}
+
+.directory-multi-filter__heading {
+  display: block;
+  padding: 0.25rem;
+  color: var(--primary-medium);
+}
+
+.directory-multi-filter__option--nested {
+  padding-left: 1.5rem;
+}
+
 // Specific enough that a theme's full-width input rule leaves the boxes alone.
 .directory-filters .directory-multi-filter__option input[type="checkbox"] {
   width: auto;
@@ -496,6 +518,16 @@ a.directory-tags__item:focus-visible {
   border-bottom: 1px solid var(--primary-low);
 }
 
+// Name, then the district picker and remove button in fixed columns.
+.directory-manage__taxonomy-list li > span {
+  flex: 1;
+}
+
+.directory-manage__taxonomy-list .directory-inline-form select {
+  width: 6rem;
+  margin: 0;
+}
+
 .directory-editor {
   display: grid;
   gap: 1.25rem;
@@ -598,6 +630,16 @@ a.directory-tags__item:focus-visible {
   .directory-grid,
   .directory-grid--compact {
     grid-template-columns: 1fr;
+  }
+
+  // Two filters share a row here, so a wide panel would run off screen.
+  .directory-multi-filter__options {
+    width: 100%;
+  }
+
+  .directory-multi-filter__option {
+    align-items: flex-start;
+    white-space: normal;
   }
 }
 

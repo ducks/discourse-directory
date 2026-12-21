@@ -28,9 +28,9 @@
           <% end %>
 
           <% if @kind == "people" %>
-            <% labels = @record.specializations.map { |label| [label, :specialization] } + @record.all_neighborhoods.map { |label| [label, :neighborhood] } %>
+            <% labels = @record.specializations.map { |label| [label, :specialization] } + @record.all_neighborhoods.map { |label| [label, :neighborhood] } + directory_person_districts(@record).map { |label| [label, :district] } %>
           <% else %>
-            <% labels = [@record.neighborhood].compact.map { |label| [label, :neighborhood] } %>
+            <% labels = [@record.neighborhood].compact.map { |label| [label, :neighborhood] } + [@record.district].compact.map { |label| [label, :district] } %>
           <% end %>
           <% if labels.present? %>
             <ul class="directory-tags directory-tags--large">

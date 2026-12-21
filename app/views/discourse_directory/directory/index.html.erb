@@ -59,16 +59,8 @@
                      } %>
         <% end %>
 
-        <% if @neighborhoods.present? %>
-          <%= render partial: "multi_filter",
-                     locals: {
-                       name: "neighborhood",
-                       label: t("discourse_directory.neighborhood"),
-                       options: @neighborhoods,
-                       selected: @query.neighborhood_slugs,
-                       all_key: "discourse_directory.all_neighborhoods",
-                       count_key: "discourse_directory.neighborhoods_selected",
-                     } %>
+        <% if @neighborhoods.present? || @districts.present? %>
+          <%= render partial: "place_filter" %>
         <% end %>
 
         <div class="controls directory-filters__actions">

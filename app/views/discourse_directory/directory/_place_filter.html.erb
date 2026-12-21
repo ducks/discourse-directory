@@ -1,0 +1,44 @@
+<%# The neighborhood filter, grouped by district when the site has them:
+    "All of SE" picks anything in SE (shops by their address), and each
+    neighborhood below it can be picked on its own. %>
+<% grouped = @neighborhoods.group_by(&:district_id) %>
+<% picked = directory_picked_names(@districts, @query.district_slugs) + directory_picked_names(@neighborhoods, @query.neighborhood_slugs) %>
+<div class="control-group directory-filters__field">
+  <span class="control-label" id="directory-neighborhood-label"><%= t("discourse_directory.neighborhood") %></span>
+  <details class="directory-multi-filter">
+    <summary class="directory-multi-filter__summary" aria-describedby="directory-neighborhood-label">
+      <%= directory_filter_summary(picked, all_key: "discourse_directory.all_neighborhoods", count_key: "discourse_directory.places_selected") %>
+    </summary>
+    <fieldset class="directory-multi-filter__options">
+      <legend class="sr-only"><%= t("discourse_directory.neighborhood") %></legend>
+      <% @districts.each do |district| %>
+        <div class="directory-multi-filter__group" role="group" aria-label="<%= district.name %>">
+          <label class="directory-multi-filter__option directory-multi-filter__option--district">
+            <input type="checkbox" name="district[]" value="<%= district.slug %>" <%= "checked" if @query.district_slugs.include?(district.slug) %>>
+            <%= t("discourse_directory.all_in_district", name: district.name) %>
+          </label>
+          <% grouped.fetch(district.id, []).each do |neighborhood| %>
+            <label class="directory-multi-filter__option directory-multi-filter__option--nested">
+              <input type="checkbox" name="neighborhood[]" value="<%= neighborhood.slug %>" <%= "checked" if @query.neighborhood_slugs.include?(neighborhood.slug) %>>
+              <%= neighborhood.name %>
+            </label>
+          <% end %>
+        </div>
+      <% end %>
+      <% ungrouped = @neighborhoods.reject { |neighborhood| @districts.map(&:id).include?(neighborhood.district_id) } %>
+      <% if ungrouped.any? %>
+        <div class="directory-multi-filter__group" role="group" aria-label="<%= t("discourse_directory.other_neighborhoods") %>">
+          <% if @districts.any? %>
+            <span class="directory-multi-filter__heading"><%= t("discourse_directory.other_neighborhoods") %></span>
+          <% end %>
+          <% ungrouped.each do |neighborhood| %>
+            <label class="directory-multi-filter__option <%= "directory-multi-filter__option--nested" if @districts.any? %>">
+              <input type="checkbox" name="neighborhood[]" value="<%= neighborhood.slug %>" <%= "checked" if @query.neighborhood_slugs.include?(neighborhood.slug) %>>
+              <%= neighborhood.name %>
+            </label>
+          <% end %>
+        </div>
+      <% end %>
+    </fieldset>
+  </details>
+</div>

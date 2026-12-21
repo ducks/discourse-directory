@@ -7,6 +7,7 @@ module DiscourseDirectory
     include InstagramSyncable
 
     belongs_to :neighborhood, optional: true
+    belongs_to :district, optional: true
     has_many :entry_shops, dependent: :destroy
     has_many :entries, through: :entry_shops
 
@@ -27,6 +28,7 @@ module DiscourseDirectory
               allow_nil: true
 
     before_save :cook_bio, if: :will_save_change_to_bio_raw?
+    before_save :assign_district_from_address, if: :will_save_change_to_address?
     before_update :clear_stale_coordinates, if: :will_save_change_to_address?
     after_commit :enqueue_geocoding, if: :saved_change_to_address?
 
@@ -42,6 +44,16 @@ module DiscourseDirectory
     end
 
     private
+
+    # A new address decides the district from its prefix. One that names none
+    # (E Burnside sits on Portland's dividing line) keeps the district staff
+    # see on the form, as does a district staff pick in the same save.
+    def assign_district_from_address
+      return if will_save_change_to_district_id?
+
+      district = District.for_address(address)
+      self.district = district if district
+    end
 
     def clear_stale_coordinates
       self.latitude = nil
@@ -85,17 +97,20 @@ end
 #  website_url               :string           default(""), not null
 #  created_at                :datetime         not null
 #  updated_at                :datetime         not null
+#  district_id               :bigint
 #  instagram_image_upload_id :bigint
 #  neighborhood_id           :bigint
 #
 # Indexes
 #
 #  idx_on_active_sort_order_name_6c5391f6e2                      (active,sort_order,name)
+#  index_discourse_directory_shops_on_district_id                (district_id)
 #  index_discourse_directory_shops_on_instagram_image_upload_id  (instagram_image_upload_id)
 #  index_discourse_directory_shops_on_neighborhood_id            (neighborhood_id)
 #
 # Foreign Keys
 #
+#  directory_shops_district_fk          (district_id => discourse_directory_districts.id) ON DELETE => nullify
 #  directory_shops_instagram_upload_fk  (instagram_image_upload_id => uploads.id) ON DELETE => nullify
 #  directory_shops_neighborhood_fk      (neighborhood_id => discourse_directory_neighborhoods.id) ON DELETE => nullify
 #

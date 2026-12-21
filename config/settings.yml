@@ -12,6 +12,12 @@ plugins:
     default: "tradesperson"
   discourse_directory_entry_plural:
     default: "tradespeople"
+  discourse_directory_city:
+    default: ""
+  discourse_directory_district_label:
+    default: "District"
+  discourse_directory_district_label_plural:
+    default: "Districts"
   discourse_directory_show_navigation_link:
     default: true
     client: true

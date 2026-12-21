@@ -25,18 +25,53 @@ module DiscourseDirectory
         view: @view,
         specialization: @query.specialization_slugs.presence,
         neighborhood: @query.neighborhood_slugs.presence,
+        district: @query.district_slugs.presence,
         q: params[:q].presence,
       }.compact.merge(overrides).compact
     end
 
     # The summary line of a multi-select filter: "All neighborhoods", the one
     # picked, or how many.
-    def directory_filter_summary(options, selected, all_key:, count_key:)
-      picked = options.select { |option| selected.include?(option.slug) }
-      return t(all_key) if picked.empty?
-      return picked.first.name if picked.one?
+    def directory_filter_summary(picked_names, all_key:, count_key:)
+      return t(all_key) if picked_names.empty?
+      return picked_names.first if picked_names.one?
 
-      t(count_key, count: picked.size)
+      t(count_key, count: picked_names.size)
+    end
+
+    def directory_picked_names(options, selected)
+      options.select { |option| selected.include?(option.slug) }.map(&:name)
+    end
+
+    # "Montavilla, NE": a shop's neighborhood and the district its address
+    # is in. Either part may be missing.
+    def directory_shop_place(shop)
+      [shop.neighborhood&.name, shop.district&.name].compact.join(", ").presence
+    end
+
+    # A person's places come from their active shops (so a Montavilla shop on
+    # NE Glisan reads NE on both cards), then their direct neighborhood with
+    # the district it is grouped under.
+    def directory_person_places(entry)
+      places = entry.shops.select(&:active?).filter_map { |shop| directory_shop_place(shop) }
+      if entry.neighborhood
+        places << [entry.neighborhood.name, entry.neighborhood.district&.name].compact.join(", ")
+      end
+      places.uniq
+    end
+
+    def directory_person_districts(entry)
+      districts = entry.shops.select(&:active?).filter_map(&:district)
+      districts << entry.neighborhood.district if entry.neighborhood&.district
+      districts.uniq.sort_by { |district| [district.sort_order, district.name] }
+    end
+
+    def directory_district_label(plural: false)
+      if plural
+        SiteSetting.discourse_directory_district_label_plural
+      else
+        SiteSetting.discourse_directory_district_label
+      end
     end
 
     def directory_excerpt(record, length = 180)
@@ -130,7 +165,8 @@ module DiscourseDirectory
         data["address"] = {
           "@type" => "PostalAddress",
           "streetAddress" => record.address.presence,
-          "addressLocality" => record.neighborhood&.name,
+          "addressLocality" =>
+            SiteSetting.discourse_directory_city.presence || record.neighborhood&.name,
         }.compact
       end
 

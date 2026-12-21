@@ -32,8 +32,11 @@ current Discourse plugin API rather than maintaining separate release branches.
 
 1. Enable `discourse directory enabled` and set the directory title,
    description, and singular/plural labels for the listed trade.
+   Set `discourse directory city` too; it fills the city in each shop's
+   structured address.
 2. Sign in as staff and visit `/directory/manage`.
-3. Add neighborhoods and specializations, then create shops and people.
+3. Add districts if the city has them, then neighborhoods and specializations,
+   then shops and people.
 4. Visit `/directory` to see the anonymous public directory.
 
 Staff see **Manage directory** in the header on directory pages. Administrators
@@ -60,6 +63,23 @@ add the directory sitemap URL themselves.
 A person may belong to several shops and have several specializations. Their
 neighborhoods are derived from those shops. A direct neighborhood can also be
 set for someone who works independently.
+
+## Districts
+
+Some cities have larger divisions that addresses name, such as Portland's
+quadrants (1234 SE Division St). Rename them with `discourse directory district
+label` and its plural, then add each one at `/directory/manage` with its address
+prefix. A shop's district comes from the first word of its address that matches
+a prefix, so a neighborhood that straddles a dividing line puts each shop on the
+right side of it. Staff can pick a district for an address without a prefix;
+the pick stands until the address changes. Adding a prefix assigns existing
+shops whose addresses name it.
+
+Neighborhoods can be grouped under a district. In the public filter each district
+heads its neighborhoods with an "All of SE" option, which matches shops in that
+district by address, the people at them, and people whose direct neighborhood is
+grouped there. District and neighborhood picks combine within the one filter.
+Cards and profiles read "Montavilla, SE".
 
 ## Maps
 
