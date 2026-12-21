@@ -147,6 +147,8 @@ Then enable `discourse_directory_enabled`, configure the labels and description,
 staff, and populate `/directory/manage` in this order:
 
 1. Districts (if the city has them), neighborhoods, and specializations.
+   `directory:import_places` loads districts and neighborhoods from CSV (see the README);
+   `PlaceImporter` owns it. It only adds and regroups, and applies a whole file or none of it.
 2. Shops.
 3. People and their shop/specialization relationships.
 
@@ -221,6 +223,8 @@ separate screenshot workflow is manual-only.
 - Preserve anonymous access, canonical URLs, JSON-LD, sitemap behavior, and base-path support
   when changing public routes or views.
 - Keep all user-facing text in the plugin locale files.
+- Plugin rake files load twice (core's `Rake.add_rakelib` and the plugin's Rails engine), which
+  gives a task two actions. Guard each task file with `Rake::Task.task_defined?`.
 - Do not add demo people or shops to production migrations or default seeds. Development-only
   screenshot seed data belongs in `spec/screenshot_seed.rb`.
 - Treat Instagram data as an optional cache. Hand-curated directory data must remain the source
