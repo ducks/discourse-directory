@@ -45,7 +45,7 @@ module DiscourseDirectory
             :image_upload,
             :specializations,
             neighborhood: :district,
-            shops: %i[neighborhood district],
+            shops: [:district, { neighborhood: :district }],
           )
           .find_by(id: params[:id])
       raise Discourse::NotFound if @record.blank?
@@ -60,7 +60,7 @@ module DiscourseDirectory
       @record =
         Shop
           .active
-          .includes(:neighborhood, :district, entries: %i[neighborhood specializations])
+          .includes(:district, neighborhood: :district, entries: %i[neighborhood specializations])
           .find_by(id: params[:id])
       raise Discourse::NotFound if @record.blank?
 

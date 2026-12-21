@@ -88,7 +88,8 @@ module DiscourseDirectory
     end
 
     # Districts with something to find: a listed neighborhood, or an active
-    # shop (one with active people, on the people tab) at an address there.
+    # shop (one with active people, on the people tab) placed there by its
+    # address. Shops placed by neighborhood are covered by the first.
     def districts
       shops = Shop.active
       if kind == "people"
@@ -124,12 +125,15 @@ module DiscourseDirectory
       District.where(slug: district_slugs).pluck(:id)
     end
 
-    # A shop is in a district by its address, whatever its neighborhood.
+    # A shop is in its own district, or failing that its neighborhood's
+    # (Shop#place_district).
     def matching_place_shops(neighborhood_ids, district_ids)
+      grouped = Neighborhood.where(district_id: district_ids).select(:id)
       Shop
         .active
         .where(neighborhood_id: neighborhood_ids)
         .or(Shop.active.where(district_id: district_ids))
+        .or(Shop.active.where(district_id: nil, neighborhood_id: grouped))
     end
 
     def filtered_scope
@@ -142,7 +146,7 @@ module DiscourseDirectory
           :image_upload,
           :specializations,
           neighborhood: :district,
-          shops: %i[neighborhood district],
+          shops: [:district, { neighborhood: :district }],
         )
 
       if specialization_slugs.any?
@@ -193,7 +197,7 @@ module DiscourseDirectory
     end
 
     def filtered_shops
-      scope = Shop.active.includes(:neighborhood, :district, :entries)
+      scope = Shop.active.includes(:district, :entries, neighborhood: :district)
 
       if place_filtered?
         neighborhood_ids = selected_neighborhood_ids

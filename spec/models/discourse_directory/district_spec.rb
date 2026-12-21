@@ -55,6 +55,17 @@ RSpec.describe DiscourseDirectory::District do
     expect(shop.reload.district).to eq(sw)
   end
 
+  it "falls back to the neighborhood's district" do
+    neighborhood = DiscourseDirectory::Neighborhood.create!(name: "Montavilla", district: se)
+    plain = DiscourseDirectory::Shop.create!(name: "Plain", address: "1 Main St", neighborhood:)
+    prefixed =
+      DiscourseDirectory::Shop.create!(name: "Prefixed", address: "1 NE Glisan St", neighborhood:)
+
+    expect(plain.place_district).to eq(se)
+    expect(prefixed.place_district).to eq(ne)
+    expect(DiscourseDirectory::Shop.new(name: "Nowhere").place_district).to be_nil
+  end
+
   it "releases neighborhoods and shops when removed" do
     neighborhood = DiscourseDirectory::Neighborhood.create!(name: "Sellwood", district: se)
     shop = DiscourseDirectory::Shop.create!(name: "Rose City Tattoo", address: "1 SE Stark St")
