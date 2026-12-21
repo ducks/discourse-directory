@@ -17,6 +17,7 @@
         <div>
           <p class="directory-record__kind"><%= @kind == "people" ? directory_entry_label : t("discourse_directory.shop") %></p>
           <h1 class="directory-record__title"><%= @record.name %></h1>
+          <% if @kind == "people" && @record.pronouns.present? %><p class="directory-record__pronouns"><%= @record.pronouns %></p><% end %>
           <% if @kind == "people" %>
             <% shops = @record.shops.active.ordered %>
             <% if shops.present? %>

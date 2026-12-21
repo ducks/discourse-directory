@@ -13,6 +13,7 @@
         <p class="directory-card__kind"><%= t("discourse_directory.shop") %></p>
       <% end %>
       <h2 class="directory-card__title"><%= record.name %></h2>
+      <% if kind == "people" && record.pronouns.present? %><p class="directory-card__pronouns"><%= record.pronouns %></p><% end %>
       <% neighborhoods = kind == "people" ? directory_person_places(record) : [directory_shop_place(record)].compact %>
       <% if neighborhoods.present? %>
         <p class="directory-card__location"><%= neighborhoods.join(" · ") %></p>

@@ -273,6 +273,13 @@
   object-fit: cover;
 }
 
+.directory-card__pronouns,
+.directory-record__pronouns {
+  margin: 0.25rem 0 0;
+  color: var(--primary-medium);
+  font-size: var(--font-down-1);
+}
+
 .directory-card__placeholder {
   display: grid;
   place-items: center;

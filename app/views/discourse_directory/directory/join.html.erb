@@ -40,6 +40,11 @@
     <fieldset class="directory-join__section directory-join__person">
       <legend><%= t("discourse_directory.join.about_you") %></legend>
       <label>
+        <span><%= t("discourse_directory.pronouns.title") %></span>
+        <%= form.text_field :pronouns, maxlength: 50 %>
+        <small><%= t("discourse_directory.pronouns.join_hint") %></small>
+      </label>
+      <label>
         <span><%= t("discourse_directory.join.photo") %></span>
         <%= form.file_field :image, accept: "image/*" %>
         <small><%= t("discourse_directory.join.photo_hint") %></small>

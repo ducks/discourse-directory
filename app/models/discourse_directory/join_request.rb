@@ -10,7 +10,7 @@ module DiscourseDirectory
     MAX_PENDING = 200
     HANDLE_FORMAT = /\A[a-zA-Z0-9._]*\z/
 
-    PERSON_FIELDS = %i[instagram_handle booking_url neighborhood_id image_upload_id].freeze
+    PERSON_FIELDS = %i[pronouns instagram_handle booking_url neighborhood_id image_upload_id].freeze
     SHOP_FIELDS = %i[
       shop_address
       shop_website_url
@@ -28,6 +28,7 @@ module DiscourseDirectory
     validates :contact_email, presence: true, length: { maximum: 500 }, email: true
     validates :instagram_handle, length: { maximum: 100 }, format: { with: HANDLE_FORMAT }
     validates :booking_url, length: { maximum: 2_000 }, url: true, allow_blank: true
+    validates :pronouns, length: { maximum: 50 }
     validates :shop_name, length: { maximum: 200 }
     validates :shop_name, presence: true, if: :list_shop?
     validates :shop_address, length: { maximum: 500 }
@@ -100,6 +101,7 @@ module DiscourseDirectory
     def create_entry!(shop)
       Entry.create!(
         name:,
+        pronouns: pronouns.strip,
         image_upload:,
         instagram_handle:,
         booking_url:,
@@ -159,6 +161,7 @@ end
 #  list_shop                :boolean          default(FALSE), not null
 #  message                  :text             default(""), not null
 #  name                     :string           not null
+#  pronouns                 :string           default(""), not null
 #  shop_accessibility_notes :text             default(""), not null
 #  shop_accessible_restroom :boolean
 #  shop_address             :string           default(""), not null

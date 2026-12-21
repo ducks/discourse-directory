@@ -21,6 +21,9 @@
           <div>
             <h4><%= t("discourse_directory.join.list_person", label: directory_entry_label) %></h4>
             <dl class="directory-record__facts">
+              <% if join_request.pronouns.present? %>
+                <div><dt><%= t("discourse_directory.pronouns.title") %></dt><dd><%= join_request.pronouns %></dd></div>
+              <% end %>
               <% if join_request.instagram_handle.present? %>
                 <div><dt><%= t("discourse_directory.instagram") %></dt><dd><a href="https://instagram.com/<%= join_request.instagram_handle %>" rel="noopener noreferrer">@<%= join_request.instagram_handle %></a></dd></div>
               <% end %>

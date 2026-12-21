@@ -27,6 +27,8 @@ The main models are:
   entries.
 - `DiscourseDirectory::Neighborhood`: curated filter taxonomy, optionally grouped under a district.
 - `DiscourseDirectory::Specialization`: curated filter taxonomy for people.
+- Pronouns are free text on `Entry` (and the join form), shown with the name on cards and person
+  pages; not filtered, not in JSON-LD.
 - `DiscourseDirectory::Gender`: curated filter taxonomy for people, self-reported on the join
   form. Shown on the person page and filterable, but kept out of cards and JSON-LD.
 - `DiscourseDirectory::District`: a city's large division, such as a Portland quadrant, with

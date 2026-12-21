@@ -198,6 +198,7 @@ module DiscourseDirectory
         .require(:entry)
         .permit(
           :name,
+          :pronouns,
           :bio_raw,
           :instagram_handle,
           :booking_url,

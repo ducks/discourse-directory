@@ -16,6 +16,7 @@ module DiscourseDirectory
     has_many :genders, through: :entry_genders
     validates :name, presence: true, length: { maximum: 200 }
     validates :booking_url, length: { maximum: 2_000 }, url: true, allow_blank: true
+    validates :pronouns, length: { maximum: 50 }
 
     before_save :cook_bio, if: :will_save_change_to_bio_raw?
 
@@ -56,6 +57,7 @@ end
 #  instagram_sync_retry_at   :datetime
 #  instagram_synced_at       :datetime
 #  name                      :string           not null
+#  pronouns                  :string           default(""), not null
 #  sort_order                :integer          default(0), not null
 #  created_at                :datetime         not null
 #  updated_at                :datetime         not null
