@@ -81,6 +81,32 @@ district by address, the people at them, and people whose direct neighborhood is
 grouped there. District and neighborhood picks combine within the one filter.
 Cards and profiles read "Montavilla, SE".
 
+### Importing places
+
+A city's districts and neighborhoods can be loaded from a CSV instead of typed
+in. The headers are `district,prefix,neighborhood`; a row may name only a
+district, only a neighborhood, or both, and the prefix is optional:
+
+```csv
+district,prefix,neighborhood
+SE,SE,Foster-Powell
+SE,,Sellwood-Moreland
+,,Riverside
+```
+
+From the Discourse directory, run a dry run, then apply:
+
+```sh
+bin/rake "directory:import_places[/path/to/places.csv]"
+APPLY=1 bin/rake "directory:import_places[/path/to/places.csv]"
+```
+
+On a multisite install, choose the site with `RAILS_DB=<site>`. Names match
+existing records with case ignored, districts are created in file order, and
+nothing is deleted: neighborhoods missing from the file are listed so staff can
+rename or remove them. An invalid row stops the import before anything is
+written.
+
 ## Maps
 
 Shop addresses are geocoded after staff save them. The resulting coordinates

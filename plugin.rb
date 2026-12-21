@@ -24,6 +24,7 @@ after_initialize do
   require_relative "lib/discourse_directory/instagram_profile_syncer"
   require_relative "lib/discourse_directory/instagram_sync_pause"
   require_relative "lib/discourse_directory/map_pins"
+  require_relative "lib/discourse_directory/place_importer"
 
   UploadSecurity.register_custom_public_type("discourse_directory")
   public_reference_types = UploadSecurity::PUBLIC_UPLOAD_REFERENCE_TYPES
