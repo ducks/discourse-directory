@@ -1,0 +1,10 @@
+<% content_for :title do %><%= t("discourse_directory.join.sent_title") %> - <%= SiteSetting.discourse_directory_title %><% end %>
+<% content_for :no_ember_head do %><meta name="robots" content="noindex"><% end %>
+
+<main class="directory directory-join">
+  <h1><%= t("discourse_directory.join.sent_title") %></h1>
+  <p><%= t("discourse_directory.join.sent_description") %></p>
+  <a class="btn" href="<%= directory_root_path %>"><%= t("discourse_directory.back_to_directory") %></a>
+
+  <%= render "footer" %>
+</main>

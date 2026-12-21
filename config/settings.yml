@@ -18,6 +18,8 @@ plugins:
     default: "District"
   discourse_directory_district_label_plural:
     default: "Districts"
+  discourse_directory_join_requests_enabled:
+    default: false
   discourse_directory_show_navigation_link:
     default: true
     client: true

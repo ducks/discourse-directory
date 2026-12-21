@@ -1,5 +1,9 @@
 <footer class="directory-footer">
   <a href="<%= directory_root_path %>"><%= SiteSetting.discourse_directory_title %></a>
+  <% if SiteSetting.discourse_directory_join_requests_enabled %>
+    <span aria-hidden="true">·</span>
+    <a href="<%= directory_join_path %>"><%= t("discourse_directory.join.link", label: directory_entry_label) %></a>
+  <% end %>
   <span aria-hidden="true">·</span>
   <a href="<%= directory_removal_path %>"><%= t("discourse_directory.request_removal") %></a>
 </footer>

@@ -10,8 +10,9 @@ Anonymous visitors can browse, search, and filter people and shops, follow the m
 relationships between them, and open a public page for each record. Staff curate every record.
 Listed people are not required to have Discourse accounts.
 
-Member accounts, self-service listings, paid listings, and an invite-only member forum are out
-of scope.
+Member accounts, self-editing of listings, paid listings, and an invite-only member forum are
+out of scope. People may ask to be listed (`JoinRequest`, below), but staff still create and
+publish every record.
 
 ## Core design
 
@@ -59,6 +60,16 @@ filters take several slugs (`specialization[]`, `neighborhood[]`; a single value
 still works): any slug within a filter matches, and all filters in use must match. `district[]`
 belongs to the neighborhood filter: a district or neighborhood pick matches within it. The form
 renders each as a `<details>` dropdown of checkboxes, so it needs no JavaScript.
+
+Join requests (`/directory/join`, behind `discourse_directory_join_requests_enabled`) are a
+queue, not listings: they hold a contact email and free-text shop name, and nothing reads them
+publicly. Staff approve one into an inactive `Entry` (the shop name links an existing shop with
+the same name) or reject it; both delete the request, so emails are not kept. The public form
+is rate limited per IP, capped at `JoinRequest::MAX_PENDING`, and has a honeypot field
+(`company`) whose submissions get the normal thanks page and are dropped.
+A new request queues `NotifyJoinRequest`, which sends the staff group a system message
+(core `GroupMessage`, at most hourly) linking the manage page. It names no one, so requester
+details never leave the plugin tables.
 
 Shops answer a fixed list of accessibility features (`Shop::ACCESSIBILITY_FEATURES`) as
 nullable booleans: NULL means not checked and must never be shown or filtered as "no".
@@ -120,6 +131,7 @@ expand the sync to scrape or store posts.
 - `discourse_directory_description`: public summary/meta description.
 - `discourse_directory_entry_singular`: singular label for a listed person/trade.
 - `discourse_directory_entry_plural`: plural label.
+- `discourse_directory_join_requests_enabled`: shows the public "Ask to be listed" form.
 - `discourse_directory_show_navigation_link`: controls the community sidebar link.
 - On cores with `register_homepage`, Directory is offered in the native `default_homepage`
   setting and rendered directly at `/`. Registration is anonymous and server-side.

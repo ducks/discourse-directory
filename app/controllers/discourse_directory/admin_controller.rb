@@ -91,6 +91,16 @@ module DiscourseDirectory
       enqueue_instagram_sync(Shop.find(params[:id]))
     end
 
+    def approve_join_request
+      entry = JoinRequest.find(params[:id]).approve!
+      redirect_to "#{manage_path}/people/#{entry.id}/edit", status: :see_other
+    end
+
+    def reject_join_request
+      JoinRequest.find(params[:id]).destroy!
+      redirect_to manage_path, status: :see_other
+    end
+
     def create_district
       district =
         District.new(
@@ -133,6 +143,7 @@ module DiscourseDirectory
     private
 
     def load_dashboard
+      @join_requests = JoinRequest.includes(:neighborhood).oldest_first
       @entries = Entry.includes(:shops, :specializations).ordered
       @shops = Shop.includes(:district, :entries, neighborhood: :district).ordered
       @districts = District.ordered

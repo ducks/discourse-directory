@@ -70,6 +70,39 @@ module DiscourseDirectory
       render :show
     end
 
+    def join
+      raise Discourse::NotFound if !SiteSetting.discourse_directory_join_requests_enabled
+
+      @join_request = JoinRequest.new
+      render_join_form
+    end
+
+    def create_join_request
+      raise Discourse::NotFound if !SiteSetting.discourse_directory_join_requests_enabled
+
+      # A hidden field people never see; bots fill it. They get the same
+      # thanks page so they learn nothing.
+      return render_join_sent if params[:company].present?
+
+      limiter = RateLimiter.new(nil, "directory-join-#{request.remote_ip}", 3, 1.hour)
+      @join_request = JoinRequest.new(join_request_attributes.merge(ip_address: request.remote_ip))
+
+      if !limiter.can_perform?
+        @join_request.errors.add(:base, I18n.t("discourse_directory.join.too_many"))
+        return render_join_form(status: :too_many_requests)
+      end
+
+      if JoinRequest.queue_full?
+        @join_request.errors.add(:base, I18n.t("discourse_directory.join.queue_full"))
+        return render_join_form(status: :service_unavailable)
+      end
+
+      return render_join_form(status: :unprocessable_entity) if !@join_request.save
+
+      limiter.performed!
+      render_join_sent
+    end
+
     def removal
       @custom_body_class = "discourse-directory discourse-directory--removal"
     end
@@ -88,6 +121,37 @@ module DiscourseDirectory
     end
 
     private
+
+    def render_join_form(status: :ok)
+      @neighborhoods = Neighborhood.ordered
+      @specializations = Specialization.ordered
+      @custom_body_class = "discourse-directory discourse-directory--join"
+      render :join, status:
+    end
+
+    def render_join_sent
+      @custom_body_class = "discourse-directory discourse-directory--join"
+      render :join_sent
+    end
+
+    def join_request_attributes
+      attributes =
+        params.require(:join_request).permit(
+          :name,
+          :contact_email,
+          :instagram_handle,
+          :booking_url,
+          :shop_name,
+          :neighborhood_id,
+          :message,
+          specialization_ids: [],
+        )
+      attributes[:neighborhood_id] = Neighborhood.find_by(id: attributes[:neighborhood_id])&.id
+      attributes[:specialization_ids] = Specialization.where(
+        id: Array(attributes[:specialization_ids]),
+      ).pluck(:id)
+      attributes
+    end
 
     def ensure_directory_enabled
       raise Discourse::NotFound if !SiteSetting.discourse_directory_enabled

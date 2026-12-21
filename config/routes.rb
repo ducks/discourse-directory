@@ -3,6 +3,8 @@
 DiscourseDirectory::Engine.routes.draw do
   root to: "directory#index"
   get "removal" => "directory#removal", :as => :removal
+  get "join" => "directory#join", :as => :join
+  post "join" => "directory#create_join_request"
   get "sitemap.xml" => "directory#sitemap", :defaults => { format: :xml }
   get "people/:id(/:slug)" => "directory#person", :as => :person
   get "shops/:id(/:slug)" => "directory#shop", :as => :shop
@@ -23,6 +25,9 @@ DiscourseDirectory::Engine.routes.draw do
   post "manage/shops/:id" => "admin#update_shop"
   post "manage/shops/:id/sync-instagram" => "admin#sync_shop_instagram"
   delete "manage/shops/:id" => "admin#destroy_shop"
+
+  post "manage/join-requests/:id/approve" => "admin#approve_join_request"
+  delete "manage/join-requests/:id" => "admin#reject_join_request"
 
   post "manage/districts" => "admin#create_district"
   delete "manage/districts/:id" => "admin#destroy_district"

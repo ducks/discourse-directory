@@ -19,6 +19,10 @@ module DiscourseDirectory
       "#{Discourse.base_path}/directory/removal"
     end
 
+    def directory_join_path
+      "#{Discourse.base_path}/directory/join"
+    end
+
     def directory_filter_params(overrides = {})
       {
         kind: @kind,
