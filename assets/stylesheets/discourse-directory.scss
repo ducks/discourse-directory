@@ -590,6 +590,42 @@ a.directory-tags__item:focus-visible {
   }
 }
 
+.directory-join__trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.directory-join-request {
+  padding: 1rem;
+  margin-bottom: 1rem;
+  background: var(--primary-very-low);
+  border-radius: var(--d-border-radius);
+
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  h3 {
+    margin: 0 0 0.5rem;
+  }
+}
+
+.directory-join-request__message {
+  margin: 0.75rem 0 0;
+}
+
+.directory-join-request__actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
 .directory-editor__checks {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -20,6 +20,8 @@
     </div>
   <% end %>
 
+  <% if @join_requests.present? %><%= render "join_requests" %><% end %>
+
   <section class="directory-manage__section">
     <h2><%= directory_entries_label.titleize %></h2>
     <% if @entries.present? %>
