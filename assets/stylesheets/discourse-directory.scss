@@ -616,10 +616,46 @@ a.directory-tags__item:focus-visible {
   }
 }
 
+.directory-join-request__part {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
+
+  > div {
+    flex: 1;
+    min-width: 0;
+  }
+
+  h4 {
+    margin: 0 0 0.25rem;
+  }
+}
+
+.directory-join__section {
+  padding: 1rem;
+  border: 1px solid var(--primary-low);
+  border-radius: var(--d-border-radius);
+
+  > legend {
+    padding: 0 0.25rem;
+    font-weight: 600;
+  }
+
+  textarea {
+    min-height: 5rem;
+  }
+}
+
+// Without :has() both sections show, and the server drops the unticked one.
+.directory-editor:has(#directory-join-list-person:not(:checked)) .directory-join__person,
+.directory-editor:has(#directory-join-list-shop:not(:checked)) .directory-join__shop {
+  display: none;
+}
+
 .directory-join-request__photo {
   width: 4rem;
   height: 5rem;
-  margin-right: 1rem;
+  flex-shrink: 0;
   object-fit: cover;
   border-radius: var(--d-border-radius);
 }

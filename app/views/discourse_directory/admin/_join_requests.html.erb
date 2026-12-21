@@ -2,36 +2,72 @@
   <h2><%= t("discourse_directory.join.queue_title", count: @join_requests.size) %></h2>
   <p class="directory-manage__hint"><%= t("discourse_directory.join.queue_hint") %></p>
   <% @join_requests.each do |join_request| %>
+    <% shop = join_request.matching_shop %>
     <article class="directory-join-request">
       <header>
-        <% if join_request.image_upload %><img class="directory-join-request__photo" src="<%= GlobalPath.full_cdn_url(join_request.image_upload.url) %>" alt=""><% end %>
         <h3><%= join_request.name %></h3>
         <small><%= t("discourse_directory.join.received", time: time_ago_in_words(join_request.created_at)) %></small>
       </header>
       <dl class="directory-record__facts">
         <div><dt><%= t("discourse_directory.join.contact_email") %></dt><dd><%= mail_to join_request.contact_email %></dd></div>
-        <% if join_request.instagram_handle.present? %>
-          <div><dt><%= t("discourse_directory.instagram") %></dt><dd><a href="https://instagram.com/<%= join_request.instagram_handle %>" rel="noopener noreferrer">@<%= join_request.instagram_handle %></a></dd></div>
-        <% end %>
-        <% if join_request.booking_url.present? %>
-          <div><dt><%= t("discourse_directory.booking_url") %></dt><dd><a href="<%= join_request.booking_url %>" rel="noopener noreferrer nofollow"><%= join_request.booking_url %></a></dd></div>
-        <% end %>
         <% if join_request.shop_name.present? %>
-          <% shop = join_request.matching_shop %>
           <div><dt><%= t("discourse_directory.shop") %></dt><dd><%= join_request.shop_name %><% if shop.nil? %> <small>(<%= t("discourse_directory.join.new_shop") %>)</small><% end %></dd></div>
         <% end %>
-        <% if join_request.neighborhood %>
-          <div><dt><%= t("discourse_directory.neighborhood") %></dt><dd><%= join_request.neighborhood.name %></dd></div>
-        <% end %>
-        <% genders = join_request.genders %>
-        <% if genders.present? %>
-          <div><dt><%= t("discourse_directory.gender.title") %></dt><dd><%= genders.map(&:name).join(", ") %></dd></div>
-        <% end %>
-        <% specializations = join_request.specializations %>
-        <% if specializations.present? %>
-          <div><dt><%= t("discourse_directory.specializations") %></dt><dd><%= specializations.map(&:name).join(", ") %></dd></div>
-        <% end %>
       </dl>
+
+      <% if join_request.list_person? %>
+        <div class="directory-join-request__part">
+          <% if join_request.image_upload %><img class="directory-join-request__photo" src="<%= GlobalPath.full_cdn_url(join_request.image_upload.url) %>" alt=""><% end %>
+          <div>
+            <h4><%= t("discourse_directory.join.list_person", label: directory_entry_label) %></h4>
+            <dl class="directory-record__facts">
+              <% if join_request.instagram_handle.present? %>
+                <div><dt><%= t("discourse_directory.instagram") %></dt><dd><a href="https://instagram.com/<%= join_request.instagram_handle %>" rel="noopener noreferrer">@<%= join_request.instagram_handle %></a></dd></div>
+              <% end %>
+              <% if join_request.booking_url.present? %>
+                <div><dt><%= t("discourse_directory.booking_url") %></dt><dd><a href="<%= join_request.booking_url %>" rel="noopener noreferrer nofollow"><%= join_request.booking_url %></a></dd></div>
+              <% end %>
+              <% if join_request.neighborhood %>
+                <div><dt><%= t("discourse_directory.neighborhood") %></dt><dd><%= join_request.neighborhood.name %></dd></div>
+              <% end %>
+              <% genders = join_request.genders %>
+              <% if genders.present? %>
+                <div><dt><%= t("discourse_directory.gender.title") %></dt><dd><%= genders.map(&:name).join(", ") %></dd></div>
+              <% end %>
+              <% specializations = join_request.specializations %>
+              <% if specializations.present? %>
+                <div><dt><%= t("discourse_directory.specializations") %></dt><dd><%= specializations.map(&:name).join(", ") %></dd></div>
+              <% end %>
+            </dl>
+          </div>
+        </div>
+      <% end %>
+
+      <% if join_request.list_shop? %>
+        <div class="directory-join-request__part">
+          <% if join_request.shop_image_upload %><img class="directory-join-request__photo" src="<%= GlobalPath.full_cdn_url(join_request.shop_image_upload.url) %>" alt=""><% end %>
+          <div>
+            <h4><%= t("discourse_directory.join.shop_listing") %><% if shop %> <small>(<%= t("discourse_directory.join.existing_shop") %>)</small><% end %></h4>
+            <dl class="directory-record__facts">
+              <% if join_request.shop_address.present? %>
+                <div><dt><%= t("discourse_directory.address") %></dt><dd><%= join_request.shop_address %></dd></div>
+              <% end %>
+              <% if join_request.shop_website_url.present? %>
+                <div><dt><%= t("discourse_directory.website_url") %></dt><dd><a href="<%= join_request.shop_website_url %>" rel="noopener noreferrer nofollow"><%= join_request.shop_website_url %></a></dd></div>
+              <% end %>
+              <% if join_request.shop_instagram_handle.present? %>
+                <div><dt><%= t("discourse_directory.instagram") %></dt><dd><a href="https://instagram.com/<%= join_request.shop_instagram_handle %>" rel="noopener noreferrer">@<%= join_request.shop_instagram_handle %></a></dd></div>
+              <% end %>
+              <% join_request.shop_accessibility.each do |feature, value| %>
+                <% next if value.nil? %>
+                <div><dt><%= t("discourse_directory.accessibility.#{feature}") %></dt><dd><%= value ? t("discourse_directory.accessibility.yes") : t("discourse_directory.accessibility.no") %></dd></div>
+              <% end %>
+            </dl>
+            <% if join_request.shop_accessibility_notes.present? %><%= simple_format(join_request.shop_accessibility_notes, class: "directory-join-request__message") %><% end %>
+          </div>
+        </div>
+      <% end %>
+
       <% if join_request.message.present? %><%= simple_format(join_request.message, class: "directory-join-request__message") %><% end %>
       <div class="directory-join-request__actions">
         <%= form_with url: "#{directory_manage_path}/join-requests/#{join_request.id}/approve", method: :post do %>

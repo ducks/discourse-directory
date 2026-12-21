@@ -65,9 +65,11 @@ belongs to the neighborhood filter: a district or neighborhood pick matches with
 renders each as a `<details>` dropdown of checkboxes, so it needs no JavaScript.
 
 Join requests (`/directory/join`, behind `discourse_directory_join_requests_enabled`) are a
-queue, not listings: they hold a contact email and free-text shop name, and nothing reads them
-publicly. Staff approve one into an inactive `Entry` (the shop name links an existing shop with
-the same name) or reject it; both delete the request, so emails are not kept. The public form
+queue, not listings, and nothing reads them publicly. One request lists a person (`list_person`),
+a shop (`list_shop`, with `shop_*` columns mirroring `Shop`), or both; details of an unticked
+part are discarded before validation. Approving creates an inactive `Shop` unless the shop name
+matches an existing one (case ignored), then an inactive `Entry` linked to it; rejecting deletes.
+Both delete the request, so emails are not kept. The public form
 is rate limited per IP, capped at `JoinRequest::MAX_PENDING`, and has a honeypot field
 (`company`) whose submissions get the normal thanks page and are dropped.
 A new request queues `NotifyJoinRequest`, which sends the staff group a system message

@@ -113,14 +113,19 @@ written.
 
 Enable `discourse directory join requests enabled` to add an **Ask to be
 listed** link to the directory footer. It opens a form at `/directory/join`
-for a name, email, photo, Instagram, booking link, shop, neighborhood,
-specializations, gender and a message. Requests wait at the top of `/directory/manage`; nothing is
+where someone asks to list themselves, their shop, or both. Everyone gives a
+name, email and shop name. A person adds a photo, Instagram, booking link,
+neighborhood, specializations and gender; a shop adds a photo, address,
+website, Instagram and the accessibility answers. Details for a part not ticked
+are discarded. Requests wait at the top of `/directory/manage`; nothing is
 published until staff act.
 Staff get a message in their inbox when requests arrive, at most once an hour.
 It links the management page and leaves the requester's details out.
 
-**Approve** creates an inactive listing from the request, linked to an existing
-shop with the same name, with the photo they sent, and opens it for editing before you publish it.
+**Approve** creates inactive listings from the request and opens one for
+editing: the person, working at the shop, or the shop alone. A shop whose name
+matches one already in the directory is linked rather than created again, and
+the submitted shop details are left out.
 **Reject** discards it. Either way the request and its email are deleted. The
 form allows three requests per connection an hour and stops taking new ones
 while 200 are waiting.

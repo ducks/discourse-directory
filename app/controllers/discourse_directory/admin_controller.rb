@@ -92,8 +92,9 @@ module DiscourseDirectory
     end
 
     def approve_join_request
-      entry = JoinRequest.find(params[:id]).approve!
-      redirect_to "#{manage_path}/people/#{entry.id}/edit", status: :see_other
+      record = JoinRequest.find(params[:id]).approve!
+      kind = record.is_a?(Entry) ? "people" : "shops"
+      redirect_to "#{manage_path}/#{kind}/#{record.id}/edit", status: :see_other
     end
 
     def reject_join_request
@@ -151,7 +152,8 @@ module DiscourseDirectory
     private
 
     def load_dashboard
-      @join_requests = JoinRequest.includes(:neighborhood, :image_upload).oldest_first
+      @join_requests =
+        JoinRequest.includes(:neighborhood, :image_upload, :shop_image_upload).oldest_first
       @entries = Entry.includes(:shops, :specializations, :genders).ordered
       @shops = Shop.includes(:district, :entries, neighborhood: :district).ordered
       @districts = District.ordered
