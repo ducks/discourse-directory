@@ -196,6 +196,8 @@ module DiscourseDirectory
           :website_url,
           :neighborhood_id,
           :district_id,
+          :accessibility_notes,
+          *Shop::ACCESSIBILITY_FEATURES,
           :sort_order,
           :active,
         )

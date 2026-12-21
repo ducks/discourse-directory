@@ -63,6 +63,19 @@
           <%= render partial: "place_filter" %>
         <% end %>
 
+        <% accessibility_options = directory_accessibility_options(@query.accessibility_options) %>
+        <% if accessibility_options.present? %>
+          <%= render partial: "multi_filter",
+                     locals: {
+                       name: "accessibility",
+                       label: t("discourse_directory.accessibility.title"),
+                       options: accessibility_options,
+                       selected: @query.accessibility_features,
+                       all_key: "discourse_directory.accessibility.any",
+                       count_key: "discourse_directory.accessibility.selected",
+                     } %>
+        <% end %>
+
         <div class="controls directory-filters__actions">
           <button class="btn btn-primary" type="submit"><%= t("discourse_directory.filter") %></button>
           <% if @query.filtered? %>

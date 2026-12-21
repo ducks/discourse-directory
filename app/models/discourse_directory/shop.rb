@@ -6,6 +6,14 @@ module DiscourseDirectory
 
     include InstagramSyncable
 
+    # Each is yes, no, or NULL for not checked. The filter only matches a yes.
+    ACCESSIBILITY_FEATURES = %w[
+      step_free_entrance
+      accessible_restroom
+      parking
+      transit_nearby
+    ].freeze
+
     belongs_to :neighborhood, optional: true
     belongs_to :district, optional: true
     has_many :entry_shops, dependent: :destroy
@@ -14,6 +22,7 @@ module DiscourseDirectory
     validates :name, presence: true, length: { maximum: 200 }
     validates :address, length: { maximum: 500 }
     validates :website_url, length: { maximum: 2_000 }, url: true, allow_blank: true
+    validates :accessibility_notes, length: { maximum: 1_000 }
     validates :latitude,
               numericality: {
                 greater_than_or_equal_to: -90,
@@ -41,6 +50,10 @@ module DiscourseDirectory
 
     def located?
       latitude.present? && longitude.present?
+    end
+
+    def accessibility_checked?
+      accessibility_notes.present? || ACCESSIBILITY_FEATURES.any? { |feature| !self[feature].nil? }
     end
 
     # The district from the address (or picked by staff), else the one its
@@ -85,6 +98,8 @@ end
 # Table name: discourse_directory_shops
 #
 #  id                        :bigint           not null, primary key
+#  accessibility_notes       :text             default(""), not null
+#  accessible_restroom       :boolean
 #  active                    :boolean          default(TRUE), not null
 #  address                   :string           default(""), not null
 #  bio_cooked                :text             default(""), not null
@@ -100,7 +115,10 @@ end
 #  latitude                  :decimal(10, 7)
 #  longitude                 :decimal(10, 7)
 #  name                      :string           not null
+#  parking                   :boolean
 #  sort_order                :integer          default(0), not null
+#  step_free_entrance        :boolean
+#  transit_nearby            :boolean
 #  website_url               :string           default(""), not null
 #  created_at                :datetime         not null
 #  updated_at                :datetime         not null
