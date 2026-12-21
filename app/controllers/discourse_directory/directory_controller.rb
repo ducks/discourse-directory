@@ -161,6 +161,7 @@ module DiscourseDirectory
           :list_shop,
           :name,
           :contact_email,
+          :pronouns,
           :instagram_handle,
           :booking_url,
           :shop_name,

@@ -130,6 +130,12 @@ the submitted shop details are left out.
 form allows three requests per connection an hour and stops taking new ones
 while 200 are waiting.
 
+## Pronouns
+
+People can have pronouns, free text such as she/her or they/them, shown next to
+their name on cards and their page. Staff set them on the person form, and
+the join form asks for them as an optional field.
+
 ## Gender
 
 Add the choices under **Gender** on `/directory/manage`, in the wording you

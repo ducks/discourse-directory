@@ -80,6 +80,10 @@ en:
       new_shop: "not in the directory"
       approve: "Approve"
       reject: "Reject"
+    pronouns:
+      title: "Pronouns"
+      join_hint: "Optional, such as she/her or they/them. Shown with your name."
+      staff_hint: "As the person gives them. Shown with their name on cards and their page."
     gender:
       title: "Gender"
       all: "Any gender"

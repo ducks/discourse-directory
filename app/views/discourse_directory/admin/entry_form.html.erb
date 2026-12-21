@@ -9,6 +9,7 @@
   <% action = @entry.persisted? ? "#{directory_manage_path}/people/#{@entry.id}" : "#{directory_manage_path}/people" %>
   <%= form_with model: @entry, url: action, method: :post, class: "directory-editor" do |form| %>
     <label><span><%= t("discourse_directory.name") %></span><%= form.text_field :name, required: true, maxlength: 200 %></label>
+    <label><span><%= t("discourse_directory.pronouns.title") %></span><%= form.text_field :pronouns, maxlength: 50 %><small><%= t("discourse_directory.pronouns.staff_hint") %></small></label>
     <label><span><%= t("discourse_directory.bio") %></span><%= form.text_area :bio_raw, rows: 10 %></label>
     <label><span><%= t("discourse_directory.image") %></span><%= form.file_field :image, accept: "image/*" %></label>
     <% if @entry.image_upload.present? %>
