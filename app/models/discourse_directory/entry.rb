@@ -12,6 +12,8 @@ module DiscourseDirectory
     has_many :shops, through: :entry_shops
     has_many :entry_specializations, dependent: :destroy
     has_many :specializations, through: :entry_specializations
+    has_many :entry_genders, dependent: :destroy
+    has_many :genders, through: :entry_genders
     validates :name, presence: true, length: { maximum: 200 }
     validates :booking_url, length: { maximum: 2_000 }, url: true, allow_blank: true
 

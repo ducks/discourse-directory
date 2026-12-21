@@ -28,6 +28,7 @@ module DiscourseDirectory
         kind: @kind,
         view: @view,
         specialization: @query.specialization_slugs.presence,
+        gender: @query.gender_slugs.presence,
         neighborhood: @query.neighborhood_slugs.presence,
         district: @query.district_slugs.presence,
         accessibility: @query.accessibility_features.presence,

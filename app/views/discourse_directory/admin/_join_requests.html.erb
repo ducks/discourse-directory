@@ -22,6 +22,10 @@
         <% if join_request.neighborhood %>
           <div><dt><%= t("discourse_directory.neighborhood") %></dt><dd><%= join_request.neighborhood.name %></dd></div>
         <% end %>
+        <% genders = join_request.genders %>
+        <% if genders.present? %>
+          <div><dt><%= t("discourse_directory.gender.title") %></dt><dd><%= genders.map(&:name).join(", ") %></dd></div>
+        <% end %>
         <% specializations = join_request.specializations %>
         <% if specializations.present? %>
           <div><dt><%= t("discourse_directory.specializations") %></dt><dd><%= specializations.map(&:name).join(", ") %></dd></div>

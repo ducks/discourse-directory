@@ -120,5 +120,19 @@
         <% end %>
       </ul>
     </section>
+
+    <section class="directory-manage__section">
+      <h2><%= t("discourse_directory.gender.title") %></h2>
+      <p class="directory-manage__hint"><%= t("discourse_directory.gender.manage_hint") %></p>
+      <%= form_with url: "#{directory_manage_path}/genders", method: :post, class: "directory-inline-form" do %>
+        <input name="name" required maxlength="100" placeholder="<%= t("discourse_directory.gender.title") %>">
+        <button class="btn" type="submit"><%= t("discourse_directory.add") %></button>
+      <% end %>
+      <ul class="directory-manage__taxonomy-list">
+        <% @genders.each do |gender| %>
+          <li><span><%= gender.name %></span><%= form_with url: "#{directory_manage_path}/genders/#{gender.id}", method: :delete do %><button class="btn btn-small" type="submit"><%= t("discourse_directory.remove") %></button><% end %></li>
+        <% end %>
+      </ul>
+    </section>
   </div>
 </main>

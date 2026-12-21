@@ -29,6 +29,18 @@
       </div>
     </fieldset>
 
+    <% if @genders.present? %>
+      <fieldset>
+        <legend><%= t("discourse_directory.gender.title") %></legend>
+        <div class="directory-editor__checks">
+          <% @genders.each do |gender| %>
+            <label><input type="checkbox" name="gender_ids[]" value="<%= gender.id %>" <%= "checked" if @selected_gender_ids.include?(gender.id) %>> <%= gender.name %></label>
+          <% end %>
+        </div>
+        <small><%= t("discourse_directory.gender.staff_hint") %></small>
+      </fieldset>
+    <% end %>
+
     <fieldset>
       <legend><%= t("discourse_directory.shops") %></legend>
       <div class="directory-editor__checks">

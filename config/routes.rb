@@ -36,6 +36,8 @@ DiscourseDirectory::Engine.routes.draw do
   delete "manage/neighborhoods/:id" => "admin#destroy_neighborhood"
   post "manage/specializations" => "admin#create_specialization"
   delete "manage/specializations/:id" => "admin#destroy_specialization"
+  post "manage/genders" => "admin#create_gender"
+  delete "manage/genders/:id" => "admin#destroy_gender"
 end
 
 Discourse::Application.routes.draw { mount ::DiscourseDirectory::Engine, at: "/directory" }

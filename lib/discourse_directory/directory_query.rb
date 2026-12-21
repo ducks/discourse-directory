@@ -8,6 +8,7 @@ module DiscourseDirectory
 
     attr_reader :kind,
                 :specialization_slugs,
+                :gender_slugs,
                 :neighborhood_slugs,
                 :district_slugs,
                 :accessibility_features,
@@ -24,6 +25,7 @@ module DiscourseDirectory
     def initialize(
       kind:,
       specialization: nil,
+      gender: nil,
       neighborhood: nil,
       district: nil,
       accessibility: nil,
@@ -32,6 +34,7 @@ module DiscourseDirectory
     )
       @kind = kind == "shops" ? "shops" : "people"
       @specialization_slugs = self.class.slugs(specialization)
+      @gender_slugs = kind == "shops" ? [] : self.class.slugs(gender)
       @neighborhood_slugs = self.class.slugs(neighborhood)
       @district_slugs = self.class.slugs(district)
       @accessibility_features = self.class.slugs(accessibility) & Shop::ACCESSIBILITY_FEATURES
@@ -48,7 +51,8 @@ module DiscourseDirectory
     end
 
     def filtered?
-      query.present? || specialization_slugs.any? || place_filtered? || accessibility_features.any?
+      query.present? || specialization_slugs.any? || gender_slugs.any? || place_filtered? ||
+        accessibility_features.any?
     end
 
     def place_filtered?
@@ -71,6 +75,14 @@ module DiscourseDirectory
       Specialization.where(
         id:
           EntrySpecialization.where(entry_id: Entry.active.select(:id)).select(:specialization_id),
+      ).ordered
+    end
+
+    def genders
+      return Gender.none if kind == "shops"
+
+      Gender.where(
+        id: EntryGender.where(entry_id: Entry.active.select(:id)).select(:gender_id),
       ).ordered
     end
 
@@ -162,6 +174,7 @@ module DiscourseDirectory
         Entry.active.includes(
           :image_upload,
           :specializations,
+          :genders,
           neighborhood: :district,
           shops: [:district, { neighborhood: :district }],
         )
@@ -174,6 +187,13 @@ module DiscourseDirectory
           scope.where(
             id: EntrySpecialization.where(specialization_id: specialization_ids).select(:entry_id),
           )
+      end
+
+      if gender_slugs.any?
+        gender_ids = Gender.where(slug: gender_slugs).pluck(:id)
+        return scope.none if gender_ids.empty?
+
+        scope = scope.where(id: EntryGender.where(gender_id: gender_ids).select(:entry_id))
       end
 
       if place_filtered?

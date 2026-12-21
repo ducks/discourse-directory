@@ -113,8 +113,8 @@ written.
 
 Enable `discourse directory join requests enabled` to add an **Ask to be
 listed** link to the directory footer. It opens a form at `/directory/join`
-for a name, email, Instagram, booking link, shop, neighborhood, specializations
-and a message. Requests wait at the top of `/directory/manage`; nothing is
+for a name, email, Instagram, booking link, shop, neighborhood, specializations,
+gender and a message. Requests wait at the top of `/directory/manage`; nothing is
 published until staff act.
 Staff get a message in their inbox when requests arrive, at most once an hour.
 It links the management page and leaves the requester's details out.
@@ -124,6 +124,15 @@ shop with the same name, and opens it for editing before you publish it.
 **Reject** discards it. Either way the request and its email are deleted. The
 form allows three requests per connection an hour and stops taking new ones
 while 200 are waiting.
+
+## Gender
+
+Add the choices under **Gender** on `/directory/manage`, in the wording you
+want. People pick their own on the join form, where it is optional, and
+approving a request carries their choice over. A person can have several or
+none. Visitors see it on the person page and can filter by it; it is left out
+of cards and of the structured data search engines read. Only record what
+someone chose for themselves.
 
 ## Accessibility
 

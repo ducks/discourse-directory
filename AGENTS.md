@@ -27,11 +27,14 @@ The main models are:
   entries.
 - `DiscourseDirectory::Neighborhood`: curated filter taxonomy, optionally grouped under a district.
 - `DiscourseDirectory::Specialization`: curated filter taxonomy for people.
+- `DiscourseDirectory::Gender`: curated filter taxonomy for people, self-reported on the join
+  form. Shown on the person page and filterable, but kept out of cards and JSON-LD.
 - `DiscourseDirectory::District`: a city's large division, such as a Portland quadrant, with
   the prefix addresses use for it (SE). The setting `discourse_directory_district_label` names
   them per city.
 - `DiscourseDirectory::EntryShop`: join model between entries and shops.
 - `DiscourseDirectory::EntrySpecialization`: join model between entries and specializations.
+- `DiscourseDirectory::EntryGender`: join model between entries and genders.
 
 An entry's visible neighborhoods are the union of its direct neighborhood and the
 neighborhoods of its active shops. This supports independent workers and people working at
@@ -55,8 +58,8 @@ surface is the initializer that adds the Directory link to the community sidebar
 should use built-in Discourse CSS variables and components where practical.
 
 `DirectoryQuery` owns public search, filters, pagination, and the relevant filter options. It
-defaults unknown `kind` values to people and uses a page size of 24. Specialization and neighborhood
-filters take several slugs (`specialization[]`, `neighborhood[]`; a single value from older links
+defaults unknown `kind` values to people and uses a page size of 24. Specialization, gender and neighborhood
+filters take several slugs (`specialization[]`, `gender[]`, `neighborhood[]`; a single value from older links
 still works): any slug within a filter matches, and all filters in use must match. `district[]`
 belongs to the neighborhood filter: a district or neighborhood pick matches within it. The form
 renders each as a `<details>` dropdown of checkboxes, so it needs no JavaScript.

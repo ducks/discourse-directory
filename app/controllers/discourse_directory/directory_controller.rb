@@ -20,6 +20,7 @@ module DiscourseDirectory
         DirectoryQuery.new(
           kind: @kind,
           specialization: params[:specialization],
+          gender: params[:gender],
           neighborhood: params[:neighborhood],
           district: params[:district],
           accessibility: params[:accessibility],
@@ -32,6 +33,7 @@ module DiscourseDirectory
         @records = @query.records
       end
       @specializations = @query.specializations
+      @genders = @query.genders
       @neighborhoods = @query.neighborhoods.includes(:district)
       @districts = @query.districts
       @custom_body_class = "discourse-directory"
@@ -45,6 +47,7 @@ module DiscourseDirectory
           .includes(
             :image_upload,
             :specializations,
+            :genders,
             neighborhood: :district,
             shops: [:district, { neighborhood: :district }],
           )
@@ -125,6 +128,7 @@ module DiscourseDirectory
     def render_join_form(status: :ok)
       @neighborhoods = Neighborhood.ordered
       @specializations = Specialization.ordered
+      @genders = Gender.ordered
       @custom_body_class = "discourse-directory discourse-directory--join"
       render :join, status:
     end
@@ -145,11 +149,13 @@ module DiscourseDirectory
           :neighborhood_id,
           :message,
           specialization_ids: [],
+          gender_ids: [],
         )
       attributes[:neighborhood_id] = Neighborhood.find_by(id: attributes[:neighborhood_id])&.id
       attributes[:specialization_ids] = Specialization.where(
         id: Array(attributes[:specialization_ids]),
       ).pluck(:id)
+      attributes[:gender_ids] = Gender.where(id: Array(attributes[:gender_ids])).pluck(:id)
       attributes
     end
 
