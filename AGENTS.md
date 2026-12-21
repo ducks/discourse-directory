@@ -60,6 +60,12 @@ still works): any slug within a filter matches, and all filters in use must matc
 belongs to the neighborhood filter: a district or neighborhood pick matches within it. The form
 renders each as a `<details>` dropdown of checkboxes, so it needs no JavaScript.
 
+Shops answer a fixed list of accessibility features (`Shop::ACCESSIBILITY_FEATURES`) as
+nullable booleans: NULL means not checked and must never be shown or filtered as "no".
+`accessibility[]` takes feature names; unlike the other filters, a shop must have every one
+picked, and people match through their active shops. Adding a feature takes a column, an
+entry in that list, and a locale string.
+
 ## Public and staff behavior
 
 Public routes are mounted below `/directory`:

@@ -22,6 +22,7 @@ module DiscourseDirectory
           specialization: params[:specialization],
           neighborhood: params[:neighborhood],
           district: params[:district],
+          accessibility: params[:accessibility],
           query: params[:q],
           page: params[:page],
         )

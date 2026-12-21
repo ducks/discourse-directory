@@ -109,6 +109,19 @@ nothing is deleted: neighborhoods missing from the file are listed so staff can
 rename or remove them. An invalid row stops the import before anything is
 written.
 
+## Accessibility
+
+Shops can record whether they have a step-free entrance, an accessible
+restroom, parking, and transit nearby. Each answer is yes, no, or not checked,
+because an unchecked shop is not the same as one with stairs. Shop pages list
+the answers staff have checked, plus free-text notes for anything the four miss,
+and the structured data carries them as `amenityFeature`.
+
+The Accessibility filter works differently from the others: every feature
+picked must be a yes, since each one is a need rather than an alternative.
+People match through any of their shops. The filter only offers features some
+listed shop has.
+
 ## Maps
 
 Shop addresses are geocoded after staff save them. The resulting coordinates

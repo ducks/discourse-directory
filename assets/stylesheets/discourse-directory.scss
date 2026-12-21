@@ -331,6 +331,44 @@ a.directory-tags__item:focus-visible {
 }
 
 .directory-record__article,
+.directory-record__accessibility {
+  margin-top: 1.5rem;
+
+  h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+}
+
+.directory-record__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 0.25rem 1.5rem;
+  margin: 0;
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.35rem 0;
+    border-bottom: 1px solid var(--primary-low);
+  }
+
+  dt {
+    color: var(--primary-high);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+.directory-record__accessibility-notes {
+  margin: 0.75rem 0 0;
+}
+
 .directory-affiliations,
 .directory-staff-tools {
   padding: clamp(1rem, 4vw, 2.5rem);
@@ -542,6 +580,14 @@ a.directory-tags__item:focus-visible {
 
 .directory-editor textarea {
   min-height: 12rem;
+}
+
+.directory-editor__group {
+  gap: 1rem;
+
+  textarea {
+    min-height: 5rem;
+  }
 }
 
 .directory-editor__checks {

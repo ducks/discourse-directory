@@ -61,6 +61,20 @@
         <% end %>
       </div>
       <% if @kind == "shops" && @record.address.present? %><p class="directory-record__address"><%= @record.address %></p><% end %>
+      <% if @kind == "shops" && @record.accessibility_checked? %>
+        <section class="directory-record__accessibility">
+          <h2><%= t("discourse_directory.accessibility.title") %></h2>
+          <% facts = directory_accessibility_facts(@record) %>
+          <% if facts.present? %>
+            <dl class="directory-record__facts">
+              <% facts.each do |name, value| %>
+                <div><dt><%= name %></dt><dd><%= value ? t("discourse_directory.accessibility.yes") : t("discourse_directory.accessibility.no") %></dd></div>
+              <% end %>
+            </dl>
+          <% end %>
+          <% if @record.accessibility_notes.present? %><%= simple_format(@record.accessibility_notes, class: "directory-record__accessibility-notes") %><% end %>
+        </section>
+      <% end %>
     </article>
 
     <% if @map_pins.present? %>

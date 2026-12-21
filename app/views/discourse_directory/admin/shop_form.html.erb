@@ -17,6 +17,13 @@
     <% if @districts.any? %>
       <label><span><%= directory_district_label %></span><%= form.collection_select :district_id, @districts, :id, :name, include_blank: true %><small><%= t("discourse_directory.district_from_address", district: directory_district_label.downcase) %></small></label>
     <% end %>
+    <fieldset class="directory-editor__group">
+      <legend><%= t("discourse_directory.accessibility.title") %></legend>
+      <% DiscourseDirectory::Shop::ACCESSIBILITY_FEATURES.each do |feature| %>
+        <label><span><%= t("discourse_directory.accessibility.#{feature}") %></span><%= form.select feature, [[t("discourse_directory.accessibility.unknown"), ""], [t("discourse_directory.accessibility.yes"), "true"], [t("discourse_directory.accessibility.no"), "false"]], selected: @shop[feature].nil? ? "" : @shop[feature].to_s %></label>
+      <% end %>
+      <label><span><%= t("discourse_directory.accessibility.notes") %></span><%= form.text_area :accessibility_notes, rows: 3, maxlength: 1000 %><small><%= t("discourse_directory.accessibility.notes_hint") %></small></label>
+    </fieldset>
     <label><span><%= t("discourse_directory.sort_order") %></span><%= form.number_field :sort_order %></label>
     <input type="hidden" name="shop[active]" value="0">
     <label class="directory-editor__checkbox"><%= form.check_box :active, include_hidden: false %> <span><%= t("discourse_directory.active") %></span></label>

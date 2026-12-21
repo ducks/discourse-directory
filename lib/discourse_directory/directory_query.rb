@@ -10,6 +10,7 @@ module DiscourseDirectory
                 :specialization_slugs,
                 :neighborhood_slugs,
                 :district_slugs,
+                :accessibility_features,
                 :query,
                 :page,
                 :total_count
@@ -18,11 +19,14 @@ module DiscourseDirectory
     # matches any of the slugs within a filter, and every filter in use.
     # Districts belong to the neighborhood filter: picking SE matches
     # anything in SE, alongside any neighborhoods picked.
+    # Accessibility is the exception: each feature picked is a need, so a
+    # shop must have every one of them.
     def initialize(
       kind:,
       specialization: nil,
       neighborhood: nil,
       district: nil,
+      accessibility: nil,
       query: nil,
       page: 0
     )
@@ -30,6 +34,7 @@ module DiscourseDirectory
       @specialization_slugs = self.class.slugs(specialization)
       @neighborhood_slugs = self.class.slugs(neighborhood)
       @district_slugs = self.class.slugs(district)
+      @accessibility_features = self.class.slugs(accessibility) & Shop::ACCESSIBILITY_FEATURES
       @query = query.to_s.strip
       @page = [page.to_i, 0].max
       @total_count = 0
@@ -43,7 +48,7 @@ module DiscourseDirectory
     end
 
     def filtered?
-      query.present? || specialization_slugs.any? || place_filtered?
+      query.present? || specialization_slugs.any? || place_filtered? || accessibility_features.any?
     end
 
     def place_filtered?
@@ -91,20 +96,20 @@ module DiscourseDirectory
     # shop (one with active people, on the people tab) placed there by its
     # address. Shops placed by neighborhood are covered by the first.
     def districts
-      shops = Shop.active
-      if kind == "people"
-        shops =
-          shops.where(id: EntryShop.where(entry_id: Entry.active.select(:id)).select(:shop_id))
-      end
-
       District
-        .where(id: shops.where.not(district_id: nil).select(:district_id))
+        .where(id: listed_shops.where.not(district_id: nil).select(:district_id))
         .or(
           District.where(
             id: neighborhoods.reorder(nil).where.not(district_id: nil).select(:district_id),
           ),
         )
         .ordered
+    end
+
+    # Features some listed shop has, so no option leads to an empty page.
+    def accessibility_options
+      shops = listed_shops
+      Shop::ACCESSIBILITY_FEATURES.select { |feature| shops.where(feature => true).exists? }
     end
 
     def next_page?
@@ -116,6 +121,18 @@ module DiscourseDirectory
     end
 
     private
+
+    # Active shops, and on the people tab only those with someone listed.
+    def listed_shops
+      shops = Shop.active
+      return shops if kind == "shops"
+
+      shops.where(id: EntryShop.where(entry_id: Entry.active.select(:id)).select(:shop_id))
+    end
+
+    def accessible_shops
+      Shop.active.where(accessibility_features.index_with(true))
+    end
 
     def selected_neighborhood_ids
       Neighborhood.where(slug: neighborhood_slugs).pluck(:id)
@@ -179,6 +196,11 @@ module DiscourseDirectory
           )
       end
 
+      if accessibility_features.any?
+        scope =
+          scope.where(id: EntryShop.where(shop_id: accessible_shops.select(:id)).select(:entry_id))
+      end
+
       if query.present?
         pattern = "%#{ActiveRecord::Base.sanitize_sql_like(query.downcase)}%"
         matching_shop_entry_ids =
@@ -206,6 +228,8 @@ module DiscourseDirectory
 
         scope = scope.where(id: matching_place_shops(neighborhood_ids, district_ids).select(:id))
       end
+
+      scope = scope.where(id: accessible_shops.select(:id)) if accessibility_features.any?
 
       if query.present?
         pattern = "%#{ActiveRecord::Base.sanitize_sql_like(query.downcase)}%"

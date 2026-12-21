@@ -26,6 +26,7 @@ module DiscourseDirectory
         specialization: @query.specialization_slugs.presence,
         neighborhood: @query.neighborhood_slugs.presence,
         district: @query.district_slugs.presence,
+        accessibility: @query.accessibility_features.presence,
         q: params[:q].presence,
       }.compact.merge(overrides).compact
     end
@@ -41,6 +42,23 @@ module DiscourseDirectory
 
     def directory_picked_names(options, selected)
       options.select { |option| selected.include?(option.slug) }.map(&:name)
+    end
+
+    DirectoryOption = Data.define(:slug, :name)
+
+    def directory_accessibility_options(features)
+      features.map do |feature|
+        DirectoryOption.new(slug: feature, name: t("discourse_directory.accessibility.#{feature}"))
+      end
+    end
+
+    # Only what was checked: a feature left unknown is not listed as missing.
+    def directory_accessibility_facts(shop)
+      DiscourseDirectory::Shop::ACCESSIBILITY_FEATURES.filter_map do |feature|
+        next if shop[feature].nil?
+
+        [t("discourse_directory.accessibility.#{feature}"), shop[feature]]
+      end
     end
 
     # "Montavilla, NE": a shop's neighborhood and district. Either part may
@@ -168,6 +186,13 @@ module DiscourseDirectory
           "addressLocality" =>
             SiteSetting.discourse_directory_city.presence || record.neighborhood&.name,
         }.compact
+      end
+
+      facts = directory_accessibility_facts(record)
+      if facts.present?
+        data["amenityFeature"] = facts.map do |name, value|
+          { "@type" => "LocationFeatureSpecification", "name" => name, "value" => value }
+        end
       end
 
       add_areas_served(data, [record.neighborhood].compact)
