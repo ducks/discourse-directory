@@ -100,7 +100,17 @@ module DiscourseDirectory
         return render_join_form(status: :service_unavailable)
       end
 
-      return render_join_form(status: :unprocessable_entity) if !@join_request.save
+      return render_join_form(status: :unprocessable_entity) if !@join_request.valid?
+
+      # Uploaded only once the rest is valid, so a rejected form leaves no file.
+      file = params.dig(:join_request, :image)
+      if file.present?
+        upload = ImageUpload.create(file, record: @join_request, user_id: Discourse.system_user.id)
+        return render_join_form(status: :unprocessable_entity) if upload.nil?
+
+        @join_request.image_upload = upload
+      end
+      @join_request.save!
 
       limiter.performed!
       render_join_sent

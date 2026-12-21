@@ -20,6 +20,7 @@ require_relative "lib/discourse_directory/engine"
 after_initialize do
   require_relative "lib/discourse_directory/directory_query"
   require_relative "lib/discourse_directory/geocoder"
+  require_relative "lib/discourse_directory/image_upload"
   require_relative "lib/discourse_directory/instagram_client"
   require_relative "lib/discourse_directory/instagram_profile_syncer"
   require_relative "lib/discourse_directory/instagram_sync_pause"

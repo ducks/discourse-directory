@@ -113,14 +113,14 @@ written.
 
 Enable `discourse directory join requests enabled` to add an **Ask to be
 listed** link to the directory footer. It opens a form at `/directory/join`
-for a name, email, Instagram, booking link, shop, neighborhood, specializations,
-gender and a message. Requests wait at the top of `/directory/manage`; nothing is
+for a name, email, photo, Instagram, booking link, shop, neighborhood,
+specializations, gender and a message. Requests wait at the top of `/directory/manage`; nothing is
 published until staff act.
 Staff get a message in their inbox when requests arrive, at most once an hour.
 It links the management page and leaves the requester's details out.
 
 **Approve** creates an inactive listing from the request, linked to an existing
-shop with the same name, and opens it for editing before you publish it.
+shop with the same name, with the photo they sent, and opens it for editing before you publish it.
 **Reject** discards it. Either way the request and its email are deleted. The
 form allows three requests per connection an hour and stops taking new ones
 while 200 are waiting.
@@ -177,7 +177,8 @@ People and shops with an Instagram handle are refreshed weekly when
 `discourse_directory_instagram_sync_enabled` is enabled. A daily job queues the
 profiles that are due, staggered to avoid sending a burst to Instagram. The sync caches the public profile name
 and biography and downloads the current profile picture into Discourse's upload
-store. A staff-uploaded image remains preferred over the synchronized image.
+store. A staff-uploaded photo, on a person or a shop, remains preferred over the
+synchronized image.
 
 Instagram does not provide this data through a supported anonymous API. The
 sync is therefore best-effort: a missing field, throttled request, or changed

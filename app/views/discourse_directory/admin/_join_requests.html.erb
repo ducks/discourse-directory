@@ -4,6 +4,7 @@
   <% @join_requests.each do |join_request| %>
     <article class="directory-join-request">
       <header>
+        <% if join_request.image_upload %><img class="directory-join-request__photo" src="<%= GlobalPath.full_cdn_url(join_request.image_upload.url) %>" alt=""><% end %>
         <h3><%= join_request.name %></h3>
         <small><%= t("discourse_directory.join.received", time: time_ago_in_words(join_request.created_at)) %></small>
       </header>

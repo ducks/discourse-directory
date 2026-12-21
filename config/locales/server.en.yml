@@ -48,6 +48,8 @@ en:
       description: "Tell us about yourself and staff will review your request. Nothing is published until we approve it, and you can ask to be removed at any time."
       contact_email: "Email"
       contact_email_hint: "Only staff see this, to reach you about your request. It is deleted once we decide."
+      photo: "A photo of you"
+      photo_hint: "Optional. If we list you, it becomes your listing photo. A portrait works best."
       shop_name: "Shop you work at"
       neighborhood: "Neighborhood, if you work on your own"
       message: "Anything else we should know"

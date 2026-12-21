@@ -5,6 +5,7 @@ module DiscourseDirectory
     self.table_name = "discourse_directory_shops"
 
     include InstagramSyncable
+    include StaffImage
 
     # Each is yes, no, or NULL for not checked. The filter only matches a yes.
     ACCESSIBILITY_FEATURES = %w[
@@ -123,6 +124,7 @@ end
 #  created_at                :datetime         not null
 #  updated_at                :datetime         not null
 #  district_id               :bigint
+#  image_upload_id           :bigint
 #  instagram_image_upload_id :bigint
 #  neighborhood_id           :bigint
 #
@@ -130,12 +132,14 @@ end
 #
 #  idx_on_active_sort_order_name_6c5391f6e2                      (active,sort_order,name)
 #  index_discourse_directory_shops_on_district_id                (district_id)
+#  index_discourse_directory_shops_on_image_upload_id            (image_upload_id)
 #  index_discourse_directory_shops_on_instagram_image_upload_id  (instagram_image_upload_id)
 #  index_discourse_directory_shops_on_neighborhood_id            (neighborhood_id)
 #
 # Foreign Keys
 #
 #  directory_shops_district_fk          (district_id => discourse_directory_districts.id) ON DELETE => nullify
+#  directory_shops_image_upload_fk      (image_upload_id => uploads.id) ON DELETE => nullify
 #  directory_shops_instagram_upload_fk  (instagram_image_upload_id => uploads.id) ON DELETE => nullify
 #  directory_shops_neighborhood_fk      (neighborhood_id => discourse_directory_neighborhoods.id) ON DELETE => nullify
 #
