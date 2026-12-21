@@ -18,6 +18,11 @@
       <%= form.email_field :contact_email, required: true, maxlength: 500, autocomplete: "email" %>
       <small><%= t("discourse_directory.join.contact_email_hint") %></small>
     </label>
+    <label>
+      <span><%= t("discourse_directory.join.photo") %></span>
+      <%= form.file_field :image, accept: "image/*" %>
+      <small><%= t("discourse_directory.join.photo_hint") %></small>
+    </label>
     <label><span><%= t("discourse_directory.instagram_handle") %></span><%= form.text_field :instagram_handle, maxlength: 100 %></label>
     <label><span><%= t("discourse_directory.booking_url") %></span><%= form.url_field :booking_url, maxlength: 2000 %></label>
     <label><span><%= t("discourse_directory.join.shop_name") %></span><%= form.text_field :shop_name, maxlength: 200 %></label>

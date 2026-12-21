@@ -616,6 +616,14 @@ a.directory-tags__item:focus-visible {
   }
 }
 
+.directory-join-request__photo {
+  width: 4rem;
+  height: 5rem;
+  margin-right: 1rem;
+  object-fit: cover;
+  border-radius: var(--d-border-radius);
+}
+
 .directory-join-request__message {
   margin: 0.75rem 0 0;
 }

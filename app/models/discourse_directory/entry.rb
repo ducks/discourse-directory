@@ -5,9 +5,9 @@ module DiscourseDirectory
     self.table_name = "discourse_directory_entries"
 
     include InstagramSyncable
+    include StaffImage
 
     belongs_to :neighborhood, optional: true
-    belongs_to :image_upload, class_name: "Upload", optional: true
     has_many :entry_shops, dependent: :destroy
     has_many :shops, through: :entry_shops
     has_many :entry_specializations, dependent: :destroy
@@ -31,19 +31,7 @@ module DiscourseDirectory
       Neighborhood.where(id: ids).ordered
     end
 
-    def display_image_upload
-      image_upload || super
-    end
-
     private
-
-    def directory_upload_ids
-      [image_upload_id, *super].compact
-    end
-
-    def directory_upload_ids_changed?
-      saved_change_to_image_upload_id? || super
-    end
 
     def cook_bio
       self.bio_cooked = PrettyText.cook(bio_raw)

@@ -10,6 +10,8 @@ module DiscourseDirectory
     MAX_PENDING = 200
 
     belongs_to :neighborhood, optional: true
+    belongs_to :image_upload, class_name: "Upload", optional: true
+    has_many :upload_references, as: :target, dependent: :destroy
 
     validates :name, presence: true, length: { maximum: 200 }
     validates :contact_email, presence: true, length: { maximum: 500 }, email: true
@@ -19,6 +21,8 @@ module DiscourseDirectory
     validates :message, length: { maximum: 2_000 }
 
     before_validation :normalize_instagram_handle
+    # Keeps the photo from being purged as unused while the request waits.
+    after_save :reference_image, if: :saved_change_to_image_upload_id?
 
     after_create_commit { Jobs.enqueue(Jobs::DiscourseDirectory::NotifyJoinRequest) }
 
@@ -49,6 +53,7 @@ module DiscourseDirectory
         entry =
           Entry.create!(
             name:,
+            image_upload:,
             instagram_handle:,
             booking_url:,
             neighborhood:,
@@ -63,6 +68,10 @@ module DiscourseDirectory
     end
 
     private
+
+    def reference_image
+      UploadReference.ensure_exist!(upload_ids: [image_upload_id].compact, target: self)
+    end
 
     def normalize_instagram_handle
       self.instagram_handle = instagram_handle.to_s.strip.delete_prefix("@")
@@ -86,13 +95,16 @@ end
 #  specialization_ids :bigint           default([]), not null, is an Array
 #  created_at         :datetime         not null
 #  updated_at         :datetime         not null
+#  image_upload_id    :bigint
 #  neighborhood_id    :bigint
 #
 # Indexes
 #
-#  index_discourse_directory_join_requests_on_created_at  (created_at)
+#  index_discourse_directory_join_requests_on_created_at       (created_at)
+#  index_discourse_directory_join_requests_on_image_upload_id  (image_upload_id)
 #
 # Foreign Keys
 #
+#  directory_join_requests_image_upload_fk  (image_upload_id => uploads.id) ON DELETE => nullify
 #  directory_join_requests_neighborhood_fk  (neighborhood_id => discourse_directory_neighborhoods.id) ON DELETE => nullify
 #

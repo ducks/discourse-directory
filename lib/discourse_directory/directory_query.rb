@@ -239,7 +239,14 @@ module DiscourseDirectory
     end
 
     def filtered_shops
-      scope = Shop.active.includes(:district, :entries, neighborhood: :district)
+      scope =
+        Shop.active.includes(
+          :district,
+          :entries,
+          :image_upload,
+          :instagram_image_upload,
+          neighborhood: :district,
+        )
 
       if place_filtered?
         neighborhood_ids = selected_neighborhood_ids

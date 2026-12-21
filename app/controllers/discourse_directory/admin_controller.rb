@@ -151,7 +151,7 @@ module DiscourseDirectory
     private
 
     def load_dashboard
-      @join_requests = JoinRequest.includes(:neighborhood).oldest_first
+      @join_requests = JoinRequest.includes(:neighborhood, :image_upload).oldest_first
       @entries = Entry.includes(:shops, :specializations, :genders).ordered
       @shops = Shop.includes(:district, :entries, neighborhood: :district).ordered
       @districts = District.ordered
@@ -232,7 +232,7 @@ module DiscourseDirectory
 
     def save_entry
       Entry.transaction do
-        assign_entry_image
+        assign_image(@entry, :entry)
         @entry.save!
         @entry.specialization_ids = selected_ids(:specialization_ids, Specialization)
         @entry.gender_ids = selected_ids(:gender_ids, Gender)
@@ -244,36 +244,26 @@ module DiscourseDirectory
       render :entry_form, status: :unprocessable_entity
     end
 
-    def assign_entry_image
+    def assign_image(record, key)
       if params[:remove_image] == "1"
-        @entry.image_upload = nil
+        record.image_upload = nil
         return
       end
 
-      file = params.dig(:entry, :image)
+      file = params.dig(key, :image)
       return if file.blank?
 
-      if !FileHelper.is_supported_image?(file.original_filename)
-        @entry.errors.add(:image_upload, I18n.t("discourse_directory.image_must_be_image"))
-        raise ActiveRecord::RecordInvalid.new(@entry)
-      end
+      upload = ImageUpload.create(file, record:, user_id: current_user.id)
+      raise ActiveRecord::RecordInvalid.new(record) if upload.nil?
 
-      upload =
-        UploadCreator.new(
-          file.tempfile,
-          file.original_filename,
-          type: "discourse_directory",
-        ).create_for(current_user.id)
-      if upload.errors.present?
-        upload.errors.full_messages.each { |message| @entry.errors.add(:image_upload, message) }
-        raise ActiveRecord::RecordInvalid.new(@entry)
-      end
-
-      @entry.image_upload = upload
+      record.image_upload = upload
     end
 
     def save_shop
-      @shop.save!
+      Shop.transaction do
+        assign_image(@shop, :shop)
+        @shop.save!
+      end
       redirect_to manage_path, status: :see_other
     rescue ActiveRecord::RecordInvalid
       load_shop_options

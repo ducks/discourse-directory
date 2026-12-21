@@ -101,9 +101,13 @@ Staff manage data at `/directory/manage`. The admin controller requires a logged
 and provides CRUD for people, shops, districts, neighborhoods, and specializations. Destructive actions
 use confirmation pages. Bios are stored as raw and cooked text using `PrettyText`.
 
-Uploaded and synchronized images use Discourse's `Upload` and `UploadReference` models. A
-staff-uploaded person image takes precedence over the Instagram image. Preserve upload
-references whenever image behavior changes so uploads are not incorrectly purged.
+Uploaded and synchronized images use Discourse's `Upload` and `UploadReference` models. People and shops both
+have a staff photo (`StaffImage`, `image_upload_id`) that takes precedence over the Instagram
+image. A join request may carry the requester's photo, uploaded as the system user only after
+the rest of the form validates and referenced by the request so it is not purged while waiting;
+approving moves it to the entry, rejecting drops the reference. `ImageUpload.create` does the
+image check and upload for every form. Preserve upload references whenever image behavior
+changes so uploads are not incorrectly purged.
 
 ## Instagram synchronization
 
