@@ -13,12 +13,12 @@
   <div class="directory-toolbar">
     <nav class="directory-kind-nav" aria-label="<%= t("discourse_directory.directory_sections") %>">
       <a class="directory-kind-nav__link <%= "directory-kind-nav__link--active" if @kind == "people" %>"
-         href="<%= directory_root_path(directory_filter_params(kind: "people", specialization: nil, page: nil)) %>"
+         href="<%= directory_root_path(directory_filter_params(kind: "people", specialization: nil, gender: nil, page: nil)) %>"
          <% if @kind == "people" %>aria-current="page"<% end %>>
         <%= directory_entries_label.titleize %>
       </a>
       <a class="directory-kind-nav__link <%= "directory-kind-nav__link--active" if @kind == "shops" %>"
-         href="<%= directory_root_path(directory_filter_params(kind: "shops", specialization: nil, page: nil)) %>"
+         href="<%= directory_root_path(directory_filter_params(kind: "shops", specialization: nil, gender: nil, page: nil)) %>"
          <% if @kind == "shops" %>aria-current="page"<% end %>>
         <%= t("discourse_directory.shops") %>
       </a>
@@ -56,6 +56,18 @@
                        selected: @query.specialization_slugs,
                        all_key: "discourse_directory.all_specializations",
                        count_key: "discourse_directory.specializations_selected",
+                     } %>
+        <% end %>
+
+        <% if @kind == "people" && @genders.present? %>
+          <%= render partial: "multi_filter",
+                     locals: {
+                       name: "gender",
+                       label: t("discourse_directory.gender.title"),
+                       options: @genders,
+                       selected: @query.gender_slugs,
+                       all_key: "discourse_directory.gender.all",
+                       count_key: "discourse_directory.gender.selected",
                      } %>
         <% end %>
 

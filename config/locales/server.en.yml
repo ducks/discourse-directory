@@ -65,6 +65,15 @@ en:
       new_shop: "not in the directory"
       approve: "Approve"
       reject: "Reject"
+    gender:
+      title: "Gender"
+      all: "Any gender"
+      selected:
+        one: "%{count} gender"
+        other: "%{count} genders"
+      join_hint: "Optional. What you pick is shown on your listing and used in the directory filter. Leave it blank to keep it off."
+      staff_hint: "Only what the person chose for themselves. It is shown on their page and used in the filter."
+      manage_hint: "The choices people see on the join form and visitors filter by."
     accessibility:
       title: "Accessibility"
       any: "No requirements"

@@ -32,6 +32,10 @@ module DiscourseDirectory
       Specialization.where(id: specialization_ids).ordered
     end
 
+    def genders
+      Gender.where(id: gender_ids).ordered
+    end
+
     # A shop named like an existing one (case ignored); anything else is left
     # for staff to read in the request.
     def matching_shop
@@ -50,6 +54,7 @@ module DiscourseDirectory
             neighborhood:,
             active: false,
             specializations: specializations.to_a,
+            genders: genders.to_a,
             shops: [matching_shop].compact,
           )
         destroy!
@@ -72,6 +77,7 @@ end
 #  id                 :bigint           not null, primary key
 #  booking_url        :string           default(""), not null
 #  contact_email      :string           not null
+#  gender_ids         :bigint           default([]), not null, is an Array
 #  instagram_handle   :string           default(""), not null
 #  ip_address         :inet
 #  message            :text             default(""), not null

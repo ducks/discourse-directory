@@ -140,21 +140,33 @@ module DiscourseDirectory
       destroy_taxonomy(Specialization.find(params[:id]))
     end
 
+    def create_gender
+      redirect_after_taxonomy_save(Gender.new(name: params.require(:name)))
+    end
+
+    def destroy_gender
+      destroy_taxonomy(Gender.find(params[:id]))
+    end
+
     private
 
     def load_dashboard
       @join_requests = JoinRequest.includes(:neighborhood).oldest_first
-      @entries = Entry.includes(:shops, :specializations).ordered
+      @entries = Entry.includes(:shops, :specializations, :genders).ordered
       @shops = Shop.includes(:district, :entries, neighborhood: :district).ordered
       @districts = District.ordered
       @neighborhoods = Neighborhood.includes(:district).ordered
       @specializations = Specialization.ordered
+      @genders = Gender.ordered
       @custom_body_class = "discourse-directory discourse-directory--manage"
     end
 
     def load_entry_options
       @neighborhoods = Neighborhood.ordered
       @specializations = Specialization.ordered
+      @genders = Gender.ordered
+      @selected_gender_ids =
+        params.key?(:gender_ids) ? selected_ids(:gender_ids, Gender) : @entry.gender_ids
       @shops = Shop.ordered
       @selected_specialization_ids =
         (
@@ -223,6 +235,7 @@ module DiscourseDirectory
         assign_entry_image
         @entry.save!
         @entry.specialization_ids = selected_ids(:specialization_ids, Specialization)
+        @entry.gender_ids = selected_ids(:gender_ids, Gender)
         @entry.shop_ids = selected_ids(:shop_ids, Shop)
       end
       redirect_to manage_path, status: :see_other

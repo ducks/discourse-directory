@@ -34,6 +34,17 @@
         </div>
       </fieldset>
     <% end %>
+    <% if @genders.present? %>
+      <fieldset>
+        <legend><%= t("discourse_directory.gender.title") %></legend>
+        <div class="directory-editor__checks">
+          <% @genders.each do |gender| %>
+            <label><input type="checkbox" name="join_request[gender_ids][]" value="<%= gender.id %>" <%= "checked" if @join_request.gender_ids.include?(gender.id) %>> <%= gender.name %></label>
+          <% end %>
+        </div>
+        <small><%= t("discourse_directory.gender.join_hint") %></small>
+      </fieldset>
+    <% end %>
     <label>
       <span><%= t("discourse_directory.join.message") %></span>
       <%= form.text_area :message, rows: 4, maxlength: 2000 %>
