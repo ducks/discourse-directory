@@ -102,13 +102,19 @@ module DiscourseDirectory
 
       return render_join_form(status: :unprocessable_entity) if !@join_request.valid?
 
-      # Uploaded only once the rest is valid, so a rejected form leaves no file.
-      file = params.dig(:join_request, :image)
-      if file.present?
+      # Uploaded only once the rest is valid, so a rejected form leaves no file,
+      # and only for a part being listed.
+      photos = { image_upload: :image, shop_image_upload: :shop_image }
+      photos.delete(:image_upload) if !@join_request.list_person?
+      photos.delete(:shop_image_upload) if !@join_request.list_shop?
+      photos.each do |attribute, key|
+        file = params.dig(:join_request, key)
+        next if file.blank?
+
         upload = ImageUpload.create(file, record: @join_request, user_id: Discourse.system_user.id)
         return render_join_form(status: :unprocessable_entity) if upload.nil?
 
-        @join_request.image_upload = upload
+        @join_request.public_send("#{attribute}=", upload)
       end
       @join_request.save!
 
@@ -151,6 +157,8 @@ module DiscourseDirectory
     def join_request_attributes
       attributes =
         params.require(:join_request).permit(
+          :list_person,
+          :list_shop,
           :name,
           :contact_email,
           :instagram_handle,
@@ -158,6 +166,11 @@ module DiscourseDirectory
           :shop_name,
           :neighborhood_id,
           :message,
+          :shop_address,
+          :shop_website_url,
+          :shop_instagram_handle,
+          :shop_accessibility_notes,
+          *Shop::ACCESSIBILITY_FEATURES.map { |feature| :"shop_#{feature}" },
           specialization_ids: [],
           gender_ids: [],
         )
